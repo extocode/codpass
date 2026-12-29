@@ -12,3 +12,21 @@ Please report security vulnerabilities **privately** before any public disclosur
 Email: lukas.parzinger@extoco.de
 
 We will acknowledge your report and work with you on a fix and disclosure timeline.
+
+## Security Advisories
+
+### codPass 4.0.4
+
+codPass 4.0.3 and older contain these published sysPass vulnerabilities. Upgrade to 4.0.4 or later.
+
+| CVE | Problem |
+|---|---|
+| CVE-2026-129110 | Unauthenticated reinstallation of an installed instance through `install/install`, which leads to remote code execution |
+| CVE-2026-65708 | Access to file attachments of accounts without permission |
+| CVE-2026-65709 | Missing account permission check in the JSON-RPC API |
+| CVE-2026-65710 | Public link creation for accounts without permission |
+| CVE-2026-65711, CVE-2026-63725 | OS command injection through the backup path |
+
+If you cannot upgrade immediately, block requests to `index.php?r=install/*` at the web server.
+
+If your instance was reachable from an untrusted network, examine `app/config/config.xml` for unexpected database settings and the web root for unknown PHP files.
