@@ -31,6 +31,7 @@ use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Config\Config;
+use SP\Core\Acl\ActionsInterface;
 use SP\Core\Crypt\Crypt;
 use SP\Core\Crypt\Vault;
 use SP\Core\Exceptions\ConstraintException;
@@ -180,8 +181,13 @@ final class PublicLinkService extends Service
      */
     private function getSecuredLinkData($itemId, PublicLinkKey $key)
     {
+        $accountService = $this->dic->get(AccountService::class);
+
+        // CVE-2026-65710: the link contains the decrypted password of the account.
+        $accountService->checkAccess(ActionsInterface::ACCOUNT_VIEW_PASS, (int) $itemId);
+
         // Obtener los datos de la cuenta
-        $accountData = $this->dic->get(AccountService::class)->getDataForLink($itemId);
+        $accountData = $accountService->getDataForLink($itemId);
 
         // Desencriptar la clave de la cuenta
         $accountData->setPass(Crypt::decrypt($accountData->getPass(), $accountData->getKey(), $this->getMasterKeyFromContext()));

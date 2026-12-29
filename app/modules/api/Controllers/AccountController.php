@@ -68,6 +68,8 @@ final class AccountController extends ControllerBase
             $this->setupApi(ActionsInterface::ACCOUNT_VIEW);
 
             $id = $this->apiService->getParamInt('id', true);
+            // CVE-2026-65709: the token gives the action, the account ACL gives the object.
+            $this->accountService->checkAccess(ActionsInterface::ACCOUNT_VIEW, $id);
             $accountDetails = $this->accountService->getById($id)->getAccountVData();
 
             $this->accountService->incrementViewCounter($id);
@@ -98,6 +100,8 @@ final class AccountController extends ControllerBase
             $this->setupApi(ActionsInterface::ACCOUNT_VIEW_PASS);
 
             $id = $this->apiService->getParamInt('id', true);
+            // CVE-2026-65709: the token gives the action, the account ACL gives the object.
+            $this->accountService->checkAccess(ActionsInterface::ACCOUNT_VIEW_PASS, $id);
             $accountPassData = $this->accountService->getPasswordForId($id);
             $password = Crypt::decrypt($accountPassData->getPass(), $accountPassData->getKey(), $this->apiService->getMasterPass());
 
@@ -132,6 +136,8 @@ final class AccountController extends ControllerBase
 
             $accountRequest = new AccountRequest();
             $accountRequest->id = $this->apiService->getParamInt('id', true);
+            // CVE-2026-65709: the token gives the action, the account ACL gives the object.
+            $this->accountService->checkAccess(ActionsInterface::ACCOUNT_EDIT_PASS, $accountRequest->id);
             $accountRequest->pass = $this->apiService->getParamString('pass', true);
             $accountRequest->passDateChange = $this->apiService->getParamInt('expireDate');
             $accountRequest->userEditId = $this->context->getUserData()->getId();
@@ -220,6 +226,8 @@ final class AccountController extends ControllerBase
 
             $accountRequest = new AccountRequest();
             $accountRequest->id = $this->apiService->getParamInt('id', true);
+            // CVE-2026-65709: the token gives the action, the account ACL gives the object.
+            $this->accountService->checkAccess(ActionsInterface::ACCOUNT_EDIT, $accountRequest->id);
             $accountRequest->name = $this->apiService->getParamString('name', true);
             $accountRequest->clientId = $this->apiService->getParamInt('clientId', true);
             $accountRequest->categoryId = $this->apiService->getParamInt('categoryId', true);
@@ -320,6 +328,8 @@ final class AccountController extends ControllerBase
             $this->setupApi(ActionsInterface::ACCOUNT_DELETE);
 
             $id = $this->apiService->getParamInt('id', true);
+            // CVE-2026-65709: the token gives the action, the account ACL gives the object.
+            $this->accountService->checkAccess(ActionsInterface::ACCOUNT_DELETE, $id);
 
             $accountDetails = $this->accountService->getById($id)->getAccountVData();
 

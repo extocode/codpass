@@ -86,6 +86,8 @@ final class AccountFileController extends ControllerBase implements CrudControll
                 throw new SPException(__u('File does not exist'), SPException::INFO);
             }
 
+            $this->checkAccountAccess(Acl::ACCOUNT_VIEW, $fileData->getAccountId());
+
             $this->view->addTemplate('file', 'itemshow');
 
             if (FileUtil::isImage($fileData)) {
@@ -153,6 +155,8 @@ final class AccountFileController extends ControllerBase implements CrudControll
                 throw new SPException(__u('File does not exist'), SPException::INFO);
             }
 
+            $this->checkAccountAccess(Acl::ACCOUNT_VIEW, $fileData->getAccountId());
+
             $this->eventDispatcher->notifyEvent(
                 'download.accountFile',
                 new Event($this, EventMessage::factory()
@@ -206,6 +210,8 @@ final class AccountFileController extends ControllerBase implements CrudControll
             if ($accountId === 0 || null === $file) {
                 throw new SPException(__u('INVALID QUERY'), SPException::ERROR);
             }
+
+            $this->checkAccountAccess(Acl::ACCOUNT_EDIT, $accountId);
 
             $filesAllowedMime = $this->configData->getFilesAllowedMime();
 
@@ -284,6 +290,12 @@ final class AccountFileController extends ControllerBase implements CrudControll
 
             return $this->returnJsonResponseException($e);
         }
+    }
+
+    private function checkAccountAccess(int $actionId, $accountId): void
+    {
+        // CVE-2026-65708: a file has the access rules of its account.
+        $this->dic->get(AccountService::class)->checkAccess($actionId, (int) $accountId);
     }
 
     /**
@@ -382,7 +394,13 @@ final class AccountFileController extends ControllerBase implements CrudControll
             $this->checkSecurityToken($this->previousSk, $this->request);
 
             if ($id === null) {
-                $this->accountFileService->deleteByIdBatch($this->getItemsIdFromRequest($this->request));
+                $ids = $this->getItemsIdFromRequest($this->request);
+
+                foreach ($this->accountFileService->getByIdBatch($ids) as $fileData) {
+                    $this->checkAccountAccess(Acl::ACCOUNT_EDIT, $fileData->getAccountId());
+                }
+
+                $this->accountFileService->deleteByIdBatch($ids);
 
                 $this->eventDispatcher->notifyEvent(
                     'delete.accountFile.selection',
@@ -392,6 +410,12 @@ final class AccountFileController extends ControllerBase implements CrudControll
 
                 return $this->returnJsonResponse(0, __u('Files deleted'));
             }
+
+            if (!($fileData = $this->accountFileService->getInfoById($id))) {
+                throw new SPException(__u('File does not exist'), SPException::INFO);
+            }
+
+            $this->checkAccountAccess(Acl::ACCOUNT_EDIT, $fileData->getAccountId());
 
             $this->eventDispatcher->notifyEvent(
                 'delete.accountFile',
@@ -446,6 +470,8 @@ final class AccountFileController extends ControllerBase implements CrudControll
 
         try {
             $this->checkSecurityToken($this->previousSk, $this->request);
+
+            $this->checkAccountAccess(Acl::ACCOUNT_VIEW, $accountId);
 
             $this->view->addTemplate('files-list', 'account');
 
