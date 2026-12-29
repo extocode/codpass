@@ -85,7 +85,7 @@ final readonly class MySQLFileParser implements DatabaseFileInterface
                 } elseif (!$end) {
                     $query .= $buffer . PHP_EOL;
                 } elseif ($end && !str_contains($buffer, 'DELIMITER')) {
-                    $queries[] = $query . trim(substr_replace($buffer, '', $length - $delimiterLength), $delimiterLength);
+                    $queries[] = $query . trim(substr_replace($buffer, '', $length - $delimiterLength));
 
                     $query = '';
                 }
