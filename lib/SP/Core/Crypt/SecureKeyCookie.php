@@ -92,7 +92,7 @@ final class SecureKeyCookie extends Cookie
 
             if ($data !== false) {
                 /** @var Vault $vault */
-                $vault = unserialize($data, ['allowed_classes' => Vault::class]);
+                $vault = unserialize($data, ['allowed_classes' => [Vault::class]]);
 
                 if ($vault !== false
                     && ($vault instanceof Vault) === true

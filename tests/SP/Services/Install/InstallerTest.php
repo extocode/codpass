@@ -306,6 +306,16 @@ class InstallerTest extends TestCase
         DatabaseUtil::dropUser('syspass_user', $host);
     }
 
+    protected function setUp(): void
+    {
+        // The installer does not run on an installed instance.
+        // Each test starts with a configuration that is not installed.
+        $config = self::$dic->get(Config::class);
+        $configData = $config->getConfigData();
+        $configData->setInstalled(false);
+        $config->updateConfig($configData);
+    }
+
     protected function tearDown(): void
     {
         @unlink(CONFIG_FILE);

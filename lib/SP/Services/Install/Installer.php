@@ -93,6 +93,12 @@ final class Installer extends Service
     {
         $this->installData = $installData;
 
+        // CVE-2026-129110: a second installation replaces the configuration and the database connection.
+        // Read the current configuration, because $this->configData is a copy from the start of the service.
+        if ($this->config->getConfigData()->isInstalled()) {
+            throw new SPException('The application is already installed', SPException::CRITICAL);
+        }
+
         $this->checkData();
         $this->install();
 

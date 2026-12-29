@@ -238,7 +238,7 @@ final class ApiService extends Service
             }
 
             /** @var Vault $vault */
-            $vault = unserialize($this->authTokenData->getVault());
+            $vault = unserialize($this->authTokenData->getVault(), ['allowed_classes' => [Vault::class]]);
 
             if ($vault && ($pass = $vault->getData($tokenPass . $this->getParam('authToken')))) {
                 return $pass;
