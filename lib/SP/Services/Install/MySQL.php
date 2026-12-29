@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Services\Install;
 
+use Error;
 use PDOException;
 use SP\Config\ConfigData;
 use SP\Core\Exceptions\SPException;
@@ -390,6 +391,12 @@ final class MySQL implements DatabaseSetupInterface
                 $e->getCode(),
                 $e
             );
+        } catch (Error $e) {
+            // A PHP error (for example a TypeError) is not an Exception.
+            // Remove the new database and change the error into an exception that the installer logs.
+            $this->rollback();
+
+            throw new SPException($e->getMessage(), SPException::CRITICAL, $e->getFile() . ':' . $e->getLine());
         }
     }
 
