@@ -39,7 +39,7 @@ final class AccountPermissionException extends SPException
     /**
      * SPException constructor.
      *
-     * @param string         $type
+     * @param int            $type
      * @param int            $code
      */
     public function __construct($type, $code = 0, ?Exception $previous = null)

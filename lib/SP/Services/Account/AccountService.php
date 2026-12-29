@@ -30,6 +30,7 @@ use Defuse\Crypto\Exception\CryptoException;
 use Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Core\Acl\AccountPermissionException;
 use SP\Core\Crypt\Crypt;
 use SP\Core\Exceptions\ConstraintException;
 use SP\Core\Exceptions\NoSuchPropertyException;
@@ -39,6 +40,7 @@ use SP\DataModel\AccountData;
 use SP\DataModel\AccountExtData;
 use SP\DataModel\AccountHistoryData;
 use SP\DataModel\AccountPassData;
+use SP\DataModel\Dto\AccountAclDto;
 use SP\DataModel\Dto\AccountDetailsResponse;
 use SP\DataModel\Dto\AccountHistoryCreateDto;
 use SP\DataModel\ItemPreset\AccountPermission;
@@ -720,6 +722,30 @@ final class AccountService extends Service implements AccountServiceInterface
     public function getTotalNumAccounts()
     {
         return $this->accountRepository->getTotalNumAccounts()->num;
+    }
+
+    /**
+     * Makes sure that the current user has access to the account for the action.
+     * Use this method when a request refers to an account by its ID.
+     *
+     * @throws AccountPermissionException
+     * @throws NoSuchItemException
+     * @throws QueryException
+     * @throws ConstraintException
+     */
+    public function checkAccess(int $actionId, int $accountId): void
+    {
+        $accountDetails = $this->getById($accountId);
+
+        $this->withUsersById($accountDetails)
+            ->withUserGroupsById($accountDetails);
+
+        $accountAcl = $this->dic->get(AccountAclService::class)
+            ->getAcl($actionId, AccountAclDto::makeFromAccount($accountDetails));
+
+        if ($accountAcl === null || $accountAcl->checkAccountAccess($actionId) === false) {
+            throw new AccountPermissionException(SPException::INFO);
+        }
     }
 
     /**

@@ -380,7 +380,10 @@ final class FileBackupService extends Service
                 ->addDescription(__u('Copying application')))
         );
 
-        $command = 'tar czf ' . $this->backupFileApp . ArchiveHandler::COMPRESS_EXTENSION . ' ' . BASE_PATH . ' --exclude "' . $this->path . '" 2>&1';
+        // CVE-2026-65711: the backup path comes from the configuration. Escape each shell argument.
+        $command = 'tar czf ' . escapeshellarg($this->backupFileApp . ArchiveHandler::COMPRESS_EXTENSION)
+            . ' ' . escapeshellarg(BASE_PATH)
+            . ' --exclude ' . escapeshellarg($this->path) . ' 2>&1';
         exec($command, $resOut, $resBakApp);
 
         return $resBakApp;
