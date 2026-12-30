@@ -29,9 +29,7 @@ namespace SP\Modules\Web\Controllers;
 use Klein\Klein;
 use Psr\Container\ContainerInterface;
 use SP\Services\ServiceException;
-use SP\Services\Task\TaskFactory;
 use SP\Services\Task\TaskService;
-use SP\Storage\File\FileException;
 
 /**
  * Class TaskController
@@ -74,7 +72,7 @@ final class TaskController
 
         try {
             $this->taskService->trackStatus(
-                $taskId,
+                (string) $taskId,
                 function ($id, $message): void {
                     echo 'id: ', $id, PHP_EOL, 'data: ', $message, PHP_EOL, PHP_EOL;
 
@@ -85,31 +83,5 @@ final class TaskController
         } catch (ServiceException $e) {
             processException($e);
         }
-    }
-
-    /**
-     * @param $taskId
-     *
-     * @throws FileException
-     */
-    public function testTaskAction($taskId): void
-    {
-        $task = TaskFactory::create($taskId, $taskId);
-
-        echo $task->getTaskId();
-
-        $count = 0;
-
-        while ($count < 60) {
-            TaskFactory::update(
-                $task,
-                TaskFactory::createMessage($task->getTaskId(), "Test Task {$count}")
-            );
-
-            sleep(1);
-            $count++;
-        }
-
-        TaskFactory::end($task);
     }
 }

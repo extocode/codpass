@@ -146,7 +146,7 @@ function formatStackTrace(Throwable $e)
  *
  * @param \Exception $exception
  */
-function processException(\Exception $exception)
+function processException(\Throwable $exception)
 {
     logger(sprintf("%s\n%s", __($exception->getMessage()), formatStackTrace($exception)), 'EXCEPTION');
 
