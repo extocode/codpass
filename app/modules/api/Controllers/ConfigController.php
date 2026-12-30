@@ -33,8 +33,10 @@ use SP\Core\Events\EventMessage;
 use SP\Core\Exceptions\InvalidClassException;
 use SP\Modules\Api\Controllers\Help\ConfigHelp;
 use SP\Services\Api\ApiResponse;
+use SP\Services\Api\JsonRpcResponse;
 use SP\Services\Backup\FileBackupService;
 use SP\Services\Export\XmlExportService;
+use SP\Services\ServiceException;
 
 /**
  * Class ConfigController
@@ -51,7 +53,7 @@ final class ConfigController extends ControllerBase
         try {
             $this->setupApi(ActionsInterface::CONFIG_BACKUP_RUN);
 
-            $path = $this->apiService->getParamString('path', false, BACKUP_PATH);
+            $path = $this->getBackupPath();
 
             $this->dic->get(FileBackupService::class)
                 ->doBackup($path);
@@ -80,7 +82,7 @@ final class ConfigController extends ControllerBase
             $this->setupApi(ActionsInterface::CONFIG_EXPORT_RUN);
 
             $password = $this->apiService->getParamRaw('password');
-            $path = $this->apiService->getParamString('path', false, BACKUP_PATH);
+            $path = $this->getBackupPath();
 
             $this->eventDispatcher->notifyEvent(
                 'run.export.start',
@@ -104,6 +106,38 @@ final class ConfigController extends ControllerBase
 
             $this->returnResponseException($e);
         }
+    }
+
+    /**
+     * Gives the directory for the backup or the export.
+     * The 'path' parameter must be a directory in the backup directory of the application.
+     *
+     * @throws ServiceException
+     */
+    private function getBackupPath(): string
+    {
+        $path = $this->apiService->getParamString('path', false, BACKUP_PATH);
+
+        if ($path === BACKUP_PATH) {
+            return $path;
+        }
+
+        $realPath = realpath($path);
+        $basePath = realpath(BACKUP_PATH);
+
+        if ($realPath === false
+            || $basePath === false
+            || !str_starts_with($realPath . DIRECTORY_SEPARATOR, $basePath . DIRECTORY_SEPARATOR)
+        ) {
+            throw new ServiceException(
+                __u('Wrong parameters'),
+                ServiceException::ERROR,
+                null,
+                JsonRpcResponse::INVALID_PARAMS
+            );
+        }
+
+        return $realPath;
     }
 
     /**

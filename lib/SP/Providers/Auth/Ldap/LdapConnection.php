@@ -141,7 +141,8 @@ final class LdapConnection implements LdapConnectionInterface
      */
     private function connectTls(): void
     {
-        if (!$this->ldapParams->isTlsEnabled()) {
+        // An ldaps connection has TLS from its start. StartTLS on it gives an error.
+        if (!$this->ldapParams->isTlsEnabled() || str_starts_with($this->getServerUri(), 'ldaps://')) {
             return;
         }
 

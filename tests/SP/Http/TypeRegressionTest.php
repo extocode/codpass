@@ -59,6 +59,22 @@ class TypeRegressionTest extends TestCase
         $this->assertSame('wrong<x', Filter::resolveLegacySecret('wrong<x', $storedFromCleaned));
     }
 
+    public function testForwardedHeadersFromUnknownClientAreIgnored(): void
+    {
+        $request = new Request(new KleinRequest([], [], [], [
+            'REQUEST_METHOD' => 'GET',
+            'REMOTE_ADDR' => '203.0.113.7',
+            'HTTP_X_FORWARDED_FOR' => '1.2.3.4',
+            'HTTP_FORWARDED' => 'for=1.2.3.4;proto=https;host=evil;',
+            'HTTP_X_FORWARDED_HOST' => 'evil',
+            'HTTP_X_FORWARDED_PROTO' => 'https',
+        ]));
+
+        $this->assertNull($request->getForwardedFor());
+        $this->assertNull($request->getForwardedData());
+        $this->assertNull($request->getXForwardedData());
+    }
+
     public function testServerPortStringSetsHttps(): void
     {
         $this->assertTrue($this->request([])->isHttps());

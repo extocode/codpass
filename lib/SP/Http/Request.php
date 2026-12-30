@@ -30,6 +30,7 @@ use Exception;
 use Klein\DataCollection\DataCollection;
 use Klein\DataCollection\HeaderDataCollection;
 use SP\Bootstrap;
+use SP\Config\Config;
 use SP\Core\Crypt\CryptPKI;
 use SP\Core\Crypt\Hash;
 use SP\Core\Exceptions\SPException;
@@ -150,12 +151,33 @@ final class Request
     }
 
     /**
+     * Tells if the request comes from a proxy in the 'trustedProxies' list of the configuration.
+     *
+     * Each client can send the Forwarded and X-Forwarded-* headers.
+     * Use them only when a trusted proxy sent the request.
+     */
+    private function isFromTrustedProxy(): bool
+    {
+        try {
+            $trustedProxies = Bootstrap::getContainer()->get(Config::class)->getConfigData()->getTrustedProxies();
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return in_array($this->request->server()->get('REMOTE_ADDR', ''), $trustedProxies, true);
+    }
+
+    /**
      * @return string[]|null
      */
     public function getForwardedFor(): ?array
     {
+        if (!$this->isFromTrustedProxy()) {
+            return null;
+        }
+
         // eg: Forwarded: by=<identifier>; for=<identifier>; host=<host>; proto=<http|https>
-        $forwarded = $this->headers->get('HTTP_FORWARDED');
+        $forwarded = $this->headers->get('Forwarded');
 
         if ($forwarded !== null &&
             preg_match_all(
@@ -168,7 +190,7 @@ final class Request
         }
 
         // eg: X-Forwarded-For: 192.0.2.43, 2001:db8:cafe::17
-        $xForwarded = $this->headers->get('HTTP_X_FORWARDED_FOR');
+        $xForwarded = $this->headers->get('X-Forwarded-For');
 
         if ($xForwarded !== null) {
             $matches = preg_split(
@@ -410,7 +432,11 @@ final class Request
      */
     public function getForwardedData(): ?array
     {
-        $forwarded = $this->getHeader('HTTP_FORWARDED');
+        if (!$this->isFromTrustedProxy()) {
+            return null;
+        }
+
+        $forwarded = $this->getHeader('Forwarded');
 
         // Check in style of RFC 7239
         if ($forwarded !== '' && $forwarded !== '0'
@@ -442,8 +468,12 @@ final class Request
      */
     public function getXForwardedData(): ?array
     {
-        $forwardedHost = $this->getHeader('HTTP_X_FORWARDED_HOST');
-        $forwardedProto = $this->getHeader('HTTP_X_FORWARDED_PROTO');
+        if (!$this->isFromTrustedProxy()) {
+            return null;
+        }
+
+        $forwardedHost = $this->getHeader('X-Forwarded-Host');
+        $forwardedProto = $this->getHeader('X-Forwarded-Proto');
 
         // Check (deprecated) de facto standard
         if ($forwardedHost !== '' && $forwardedHost !== '0' && ($forwardedProto !== '' && $forwardedProto !== '0')) {

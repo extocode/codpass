@@ -1495,3 +1495,19 @@ div.tag-list-box, div.tags-box {
     }
   }
 }
+
+// The scripts set this class on the menu entry of the current page.
+.mdl-layout__header .mdl-navigation__link.nav-active,
+#users-menu-lower-right.nav-active {
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+
+.mdl-layout__drawer .mdl-navigation__link.nav-active {
+  box-shadow: inset 3px 0 0 currentColor;
+}
+
+// The scripts set this class on the parents of an open select list, thus the list is not cut.
+// The page scroll containers keep their overflow.
+.dropdown-overflow-visible:not(.mdl-layout__container):not(.mdl-layout):not(.mdl-layout__content) {
+  overflow: visible !important;
+}

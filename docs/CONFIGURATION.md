@@ -26,6 +26,20 @@ The following areas exist in codPass and are configurable after installation:
 These backends can be combined so users authenticate against the directory
 while accounts and permissions are managed in codPass.
 
+### Reverse proxy
+
+codPass uses the address of the direct client for the event log and for the
+login attempt limit. If codPass runs behind a reverse proxy, that address is
+the proxy. To use the `Forwarded`, `X-Forwarded-For`, `X-Forwarded-Host` and
+`X-Forwarded-Proto` headers instead, add the addresses of your proxies to
+`app/config/config.xml`:
+
+```xml
+<trustedProxies>127.0.0.1,10.0.0.5</trustedProxies>
+```
+
+Headers from other addresses are ignored, because each client can send them.
+
 ### Mail
 
 SMTP settings used for email notifications and account-related requests:
