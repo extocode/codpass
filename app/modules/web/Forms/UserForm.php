@@ -171,7 +171,7 @@ final class UserForm extends FormBase implements FormInterface
         $userData = $this->context->getUserData();
 
         if ((is_array($this->itemId) && in_array($userData->getId(), $this->itemId))
-            // The item id of a single delete comes from the route as a string.
+            // The item id can be a string. The session id is an integer.
             || (is_scalar($this->itemId) && (int) $this->itemId === (int) $userData->getId())
         ) {
             throw new ValidationException(__u('Unable to delete, user in use'));

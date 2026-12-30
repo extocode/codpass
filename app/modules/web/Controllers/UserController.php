@@ -230,7 +230,7 @@ final class UserController extends ControllerBase implements CrudControllerInter
      *
      * @return bool
      */
-    public function editPassAction(string $id)
+    public function editPassAction($id)
     {
         try {
             $this->checkSecurityToken($this->previousSk, $this->request);
