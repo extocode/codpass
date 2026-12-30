@@ -15,6 +15,16 @@ We will acknowledge your report and work with you on a fix and disclosure timeli
 
 ## Security Advisories
 
+### codPass 4.0.8
+
+codPass 4.0.7 and older have these problems. Upgrade to 4.0.8 or later.
+
+| Area | Problem |
+|---|---|
+| Account passwords | The web form and the API `account/create` method removed tags and outer spaces from the password before the save. A password such as `a<b` was stored as `a`. Examine accounts whose password contains `<`. |
+| LDAP | The StartTLS setting had no effect in the connection check and the import. |
+| `task/testTask` | The action needed no login and kept a server process for 60 seconds. The action is removed. |
+
 ### codPass 4.0.7
 
 codPass 4.0.6 and older do not check permissions in these web actions. A logged-in user can call them without the profile permission and without access to the account. Upgrade to 4.0.7 or later.
