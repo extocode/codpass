@@ -240,7 +240,7 @@ final class Acl implements ActionsInterface
             case self::TRACK_UNLOCK:
                 return $userProfile->isMgmUsers();
             case self::USER_EDIT_PASS:
-                // The user id comes from the route as a string. The session id is an integer.
+                // The user id can be a string (typed action parameter). The session id is an integer.
                 return ((int) $userId === (int) $userData->getId() || $userProfile->isMgmUsers());
             case self::GROUP:
             case self::GROUP_SEARCH:

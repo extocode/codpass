@@ -351,7 +351,7 @@ parameters:
 		-
 			message: '#^Function __u not found\.$#'
 			identifier: function.notFound
-			count: 14
+			count: 16
 			path: app/modules/web/Controllers/AccountHistoryManagerController.php
 
 		-
@@ -393,7 +393,7 @@ parameters:
 		-
 			message: '#^Function __u not found\.$#'
 			identifier: function.notFound
-			count: 13
+			count: 15
 			path: app/modules/web/Controllers/AccountManagerController.php
 
 		-
@@ -1713,7 +1713,7 @@ parameters:
 		-
 			message: '#^Function __u not found\.$#'
 			identifier: function.notFound
-			count: 14
+			count: 17
 			path: app/modules/web/Controllers/PluginController.php
 
 		-

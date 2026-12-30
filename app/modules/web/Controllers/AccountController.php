@@ -33,6 +33,7 @@ use Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Bootstrap;
+use SP\Core\Acl\AccountPermissionException;
 use SP\Core\Acl\Acl;
 use SP\Core\Acl\ActionsInterface;
 use SP\Core\Context\SessionContext;
@@ -845,6 +846,8 @@ final class AccountController extends ControllerBase implements CrudControllerIn
         try {
             $this->checkSecurityToken($this->previousSk, $this->request);
 
+            $this->checkProfileAccess(Acl::ACCOUNT_CREATE);
+
             $form = new AccountForm($this->dic);
             $form->validate(Acl::ACCOUNT_CREATE);
 
@@ -892,6 +895,8 @@ final class AccountController extends ControllerBase implements CrudControllerIn
     {
         try {
             $this->checkSecurityToken($this->previousSk, $this->request);
+
+            $this->checkAccountAccess(Acl::ACCOUNT_EDIT, $id);
 
             $form = new AccountForm($this->dic, $id);
             $form->validate(Acl::ACCOUNT_EDIT);
@@ -944,6 +949,8 @@ final class AccountController extends ControllerBase implements CrudControllerIn
         try {
             $this->checkSecurityToken($this->previousSk, $this->request);
 
+            $this->checkAccountAccess(Acl::ACCOUNT_EDIT_PASS, $id);
+
             $form = new AccountForm($this->dic, $id);
             $form->validate(Acl::ACCOUNT_EDIT_PASS);
 
@@ -991,6 +998,16 @@ final class AccountController extends ControllerBase implements CrudControllerIn
         try {
             $this->checkSecurityToken($this->previousSk, $this->request);
 
+            // The restore query takes the account from the history item, not from $id.
+            $historyAccountId = $this->dic->get(AccountHistoryService::class)->getById($historyId)->getAccountId();
+
+            if ((int) $historyAccountId !== (int) $id) {
+                throw new AccountPermissionException(SPException::INFO);
+            }
+
+            $this->checkProfileAccess(Acl::ACCOUNT_EDIT);
+            $this->accountService->checkAccess(Acl::ACCOUNT_EDIT_RESTORE, (int) $id);
+
             $this->accountService->editRestore($historyId, $id);
 
             $accountDetails = $this->accountService->getById($id)->getAccountVData();
@@ -1033,6 +1050,10 @@ final class AccountController extends ControllerBase implements CrudControllerIn
             $this->checkSecurityToken($this->previousSk, $this->request);
 
             if ($id === null) {
+                foreach ($this->getItemsIdFromRequest($this->request) as $accountId) {
+                    $this->checkAccountAccess(Acl::ACCOUNT_DELETE, $accountId);
+                }
+
                 $this->accountService->deleteByIdBatch($this->getItemsIdFromRequest($this->request));
 
                 $this->eventDispatcher->notifyEvent(
@@ -1045,6 +1066,8 @@ final class AccountController extends ControllerBase implements CrudControllerIn
 
                 return $this->returnJsonResponse(JsonResponse::JSON_SUCCESS, __u('Accounts removed'));
             }
+
+            $this->checkAccountAccess(Acl::ACCOUNT_DELETE, $id);
 
             $accountDetails = $this->accountService->getById($id)->getAccountVData();
 
@@ -1077,7 +1100,7 @@ final class AccountController extends ControllerBase implements CrudControllerIn
      *
      * @return bool
      */
-    public function saveRequestAction(string $id)
+    public function saveRequestAction($id)
     {
         try {
             $this->checkSecurityToken($this->previousSk, $this->request);
@@ -1131,6 +1154,30 @@ final class AccountController extends ControllerBase implements CrudControllerIn
 
             return $this->returnJsonResponseException($e);
         }
+    }
+
+    /**
+     * Makes sure that the user profile permits the action.
+     *
+     * @throws AccountPermissionException
+     */
+    private function checkProfileAccess(int $actionId): void
+    {
+        if (!$this->acl->checkUserAccess($actionId)) {
+            throw new AccountPermissionException(SPException::INFO);
+        }
+    }
+
+    /**
+     * Makes sure that the user profile and the account ACL permit the action.
+     * Call this method before each write to an account.
+     *
+     * @throws AccountPermissionException
+     */
+    private function checkAccountAccess(int $actionId, $accountId): void
+    {
+        $this->checkProfileAccess($actionId);
+        $this->accountService->checkAccess($actionId, (int) $accountId);
     }
 
     /**

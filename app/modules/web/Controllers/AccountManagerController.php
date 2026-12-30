@@ -140,6 +140,10 @@ final class AccountManagerController extends ControllerBase
         try {
             $this->checkSecurityToken($this->previousSk, $this->request);
 
+            if (!$this->acl->checkUserAccess(Acl::ACCOUNTMGR)) {
+                return $this->returnJsonResponse(JsonResponse::JSON_ERROR, __u('You don\'t have permission to do this operation'));
+            }
+
             if ($id === null) {
                 $this->accountService->deleteByIdBatch($this->getItemsIdFromRequest($this->request));
 
@@ -184,6 +188,10 @@ final class AccountManagerController extends ControllerBase
     {
         try {
             $this->checkSecurityToken($this->previousSk, $this->request);
+
+            if (!$this->acl->checkUserAccess(Acl::ACCOUNTMGR)) {
+                return $this->returnJsonResponse(JsonResponse::JSON_ERROR, __u('You don\'t have permission to do this operation'));
+            }
 
             $form = new AccountForm($this->dic);
             $form->validate(Acl::ACCOUNTMGR_BULK_EDIT);

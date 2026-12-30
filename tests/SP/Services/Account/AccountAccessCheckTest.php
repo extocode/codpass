@@ -56,6 +56,9 @@ class AccountAccessCheckTest extends DatabaseTestCase
 
         $accountService->checkAccess(Acl::ACCOUNT_VIEW, 1);
         $accountService->checkAccess(Acl::ACCOUNT_EDIT, 1);
+        $accountService->checkAccess(Acl::ACCOUNT_EDIT_PASS, 1);
+        $accountService->checkAccess(Acl::ACCOUNT_EDIT_RESTORE, 1);
+        $accountService->checkAccess(Acl::ACCOUNT_DELETE, 1);
 
         $this->addToAssertionCount(2);
     }
@@ -64,7 +67,7 @@ class AccountAccessCheckTest extends DatabaseTestCase
     {
         $accountService = $this->containerForUser(4, 3)->get(AccountService::class);
 
-        foreach ([Acl::ACCOUNT_VIEW, Acl::ACCOUNT_VIEW_PASS, Acl::ACCOUNT_EDIT, Acl::ACCOUNT_EDIT_PASS, Acl::ACCOUNT_DELETE] as $actionId) {
+        foreach ([Acl::ACCOUNT_VIEW, Acl::ACCOUNT_VIEW_PASS, Acl::ACCOUNT_EDIT, Acl::ACCOUNT_EDIT_PASS, Acl::ACCOUNT_EDIT_RESTORE, Acl::ACCOUNT_DELETE] as $actionId) {
             try {
                 $accountService->checkAccess($actionId, 1);
                 $this->fail('No account ACL check for action ' . $actionId);

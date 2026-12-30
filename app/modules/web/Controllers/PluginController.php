@@ -210,6 +210,10 @@ final class PluginController extends ControllerBase
         try {
             $this->checkSecurityToken($this->previousSk, $this->request);
 
+            if (!$this->acl->checkUserAccess(Acl::PLUGIN_ENABLE)) {
+                return $this->returnJsonResponse(JsonResponse::JSON_ERROR, __u('You don\'t have permission to do this operation'));
+            }
+
             $this->pluginService->toggleEnabled($id, 1);
 
             $this->eventDispatcher->notifyEvent(
@@ -242,6 +246,10 @@ final class PluginController extends ControllerBase
         try {
             $this->checkSecurityToken($this->previousSk, $this->request);
 
+            if (!$this->acl->checkUserAccess(Acl::PLUGIN_DISABLE)) {
+                return $this->returnJsonResponse(JsonResponse::JSON_ERROR, __u('You don\'t have permission to do this operation'));
+            }
+
             $this->pluginService->toggleEnabled($id, 0);
 
             $this->eventDispatcher->notifyEvent(
@@ -273,6 +281,10 @@ final class PluginController extends ControllerBase
     {
         try {
             $this->checkSecurityToken($this->previousSk, $this->request);
+
+            if (!$this->acl->checkUserAccess(Acl::PLUGIN_RESET)) {
+                return $this->returnJsonResponse(JsonResponse::JSON_ERROR, __u('You don\'t have permission to do this operation'));
+            }
 
             $pluginModel = $this->pluginService->getById($id);
             $this->pluginDataService->delete($pluginModel->getName());
