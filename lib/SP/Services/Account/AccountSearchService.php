@@ -233,17 +233,20 @@ final class AccountSearchService extends Service
 
         $queryCondition = new QueryCondition();
 
-        $match = preg_match_all(
-            '/(?<search>(?<!:)\b[^:]+\b(?!:))|(?<filter_subject>[a-zа-я_]+):(?!\s]*)"?(?<filter_condition>[^":]+)"?/u',
-            (string) $string,
-            $filters
-        );
+        // Only the known filter names start a filter. Thus a text such as "https://host" stays search text.
+        $pattern = '/(?<!\w)(?<filter_subject>'
+            . implode('|', array_merge(...array_column(self::FILTERS, 'subject')))
+            . '):"?(?<filter_condition>[^":]+)"?/u';
+
+        $search = trim((string) preg_replace($pattern, '', (string) $string));
+
+        if ($search !== '') {
+            $this->cleanString = Filter::safeSearchString($search);
+        }
+
+        $match = preg_match_all($pattern, (string) $string, $filters);
 
         if ($match !== false && $match > 0) {
-            if (isset($filters['search'][0]) && ($filters['search'][0] !== '' && $filters['search'][0] !== '0')) {
-                $this->cleanString = Filter::safeSearchString(trim($filters['search'][0]));
-            }
-
             $filtersAndValues = array_filter(
                 array_combine(
                     $filters['filter_subject'],

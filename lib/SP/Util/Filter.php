@@ -42,7 +42,8 @@ final class Filter
      */
     public static function safeSearchString($string): string
     {
-        return str_replace(['/', '[', '\\', ']', '%', '{', '}', '*', '$'], '', (string) $string);
+        // The search uses bound parameters. A slash is permitted, because it is part of each URL.
+        return str_replace(['[', '\\', ']', '%', '{', '}', '*', '$'], '', (string) $string);
     }
 
     /**
