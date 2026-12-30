@@ -73,7 +73,7 @@
   "config": {
     "classmap-authoritative": false,
     "platform": {
-      "php": "8.5"
+      "php": "8.5.14"
     },
     "allow-plugins": {
       "syspass/extension-installer-plugin": true
