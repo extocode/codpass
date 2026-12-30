@@ -67,6 +67,12 @@ final class ConfigAccountController extends SimpleControllerBase
         $configData->setAccountExpireEnabled($this->request->analyzeBool('account_expire_enabled', false));
         $configData->setAccountExpireTime($this->request->analyzeInt('account_expire_time', 10368000) * 24 * 3600);
         $configData->setPasswordSymbols((string) $this->request->analyzeUnsafeString('account_password_symbols', ''));
+        $configData->setPasswordComplexity(
+            (int) $this->request->analyzeInt('account_password_length', 12),
+            (bool) $this->request->analyzeBool('account_password_uppercase', false),
+            (bool) $this->request->analyzeBool('account_password_numbers', false),
+            (bool) $this->request->analyzeBool('account_password_symbols_enabled', false)
+        );
 
         // Files
         $filesEnabled = $this->request->analyzeBool('files_enabled', false);

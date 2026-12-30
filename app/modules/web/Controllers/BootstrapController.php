@@ -78,6 +78,7 @@ final class BootstrapController extends SimpleControllerBase
             'files_allowed_mime' => $this->configData->getFilesAllowedMime(),
             'session_timeout' => $this->configData->getSessionTimeout(),
             'password_symbols' => $this->configData->getPasswordSymbols(),
+            'password_complexity' => $this->configData->getPasswordComplexity(),
         ];
 
         return $this->returnJsonResponseData($data);

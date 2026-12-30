@@ -239,6 +239,14 @@ final class ConfigData implements JsonSerializable
     private string $passwordSymbols = PasswordUtil::GENERATOR_SYMBOLS;
 
     /**
+     * The default settings of the password generator. Each user can change them in the browser.
+     */
+    private int $passwordLength = 12;
+    private bool $passwordUppercase = true;
+    private bool $passwordNumbers = true;
+    private bool $passwordUseSymbols = true;
+
+    /**
      * @var string
      */
     private $mailFeedback = '';
@@ -1991,6 +1999,29 @@ final class ConfigData implements JsonSerializable
     public function setPasswordSymbols(string $passwordSymbols): void
     {
         $this->passwordSymbols = PasswordUtil::cleanGeneratorSymbols($passwordSymbols);
+    }
+
+    /**
+     * Return the default settings of the password generator with the keys that the browser uses
+     *
+     * @return array{numlength: int, uppercase: bool, numbers: bool, symbols: bool}
+     */
+    public function getPasswordComplexity(): array
+    {
+        return [
+            'numlength' => max(1, min(117, $this->passwordLength)),
+            'uppercase' => $this->passwordUppercase,
+            'numbers' => $this->passwordNumbers,
+            'symbols' => $this->passwordUseSymbols,
+        ];
+    }
+
+    public function setPasswordComplexity(int $length, bool $uppercase, bool $numbers, bool $symbols): void
+    {
+        $this->passwordLength = max(1, min(117, $length));
+        $this->passwordUppercase = $uppercase;
+        $this->passwordNumbers = $numbers;
+        $this->passwordUseSymbols = $symbols;
     }
 
     public function setMailRecipients(array $mailRecipients): void
