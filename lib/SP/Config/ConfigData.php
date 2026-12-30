@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace SP\Config;
 
 use JsonSerializable;
+use SP\Util\PasswordUtil;
 
 /**
  * Class configData
@@ -231,6 +232,11 @@ final class ConfigData implements JsonSerializable
      * @var array IP addresses of the reverse proxies whose Forwarded and X-Forwarded-* headers are used
      */
     private array $trustedProxies = [];
+
+    /**
+     * The symbol set of the password generator
+     */
+    private string $passwordSymbols = PasswordUtil::GENERATOR_SYMBOLS;
 
     /**
      * @var string
@@ -1975,6 +1981,16 @@ final class ConfigData implements JsonSerializable
     public function setTrustedProxies(array $trustedProxies): void
     {
         $this->trustedProxies = $trustedProxies;
+    }
+
+    public function getPasswordSymbols(): string
+    {
+        return PasswordUtil::cleanGeneratorSymbols((string) $this->passwordSymbols);
+    }
+
+    public function setPasswordSymbols(string $passwordSymbols): void
+    {
+        $this->passwordSymbols = PasswordUtil::cleanGeneratorSymbols($passwordSymbols);
     }
 
     public function setMailRecipients(array $mailRecipients): void

@@ -43,6 +43,21 @@ final class PasswordUtil
 
     public const CHARS_NUMBER = '0123456789';
 
+    /**
+     * The default symbol set of the password generator in the browser
+     */
+    public const GENERATOR_SYMBOLS = '!"\\@|#$~%&/()=?\'^*[];,_-{}';
+
+    /**
+     * Keep each ASCII symbol of the text one time. Return the default symbol set if no symbol remains.
+     */
+    public static function cleanGeneratorSymbols(string $symbols): string
+    {
+        $symbols = count_chars((string) preg_replace('/[^!-\/:-@\[-`{-~]/', '', $symbols), 3);
+
+        return $symbols !== '' ? $symbols : self::GENERATOR_SYMBOLS;
+    }
+
     public const FLAG_PASSWORD_NUMBER = 2;
 
     public const FLAG_PASSWORD_SPECIAL = 4;
