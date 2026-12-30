@@ -504,6 +504,11 @@ sysPass.Main = function () {
                 if (json.data !== undefined) {
                     configHandler.setLang(json.data.lang);
                     configHandler.setSessionTimeout(json.data.session_timeout);
+
+                    if (json.data.password_symbols) {
+                        oPublic.util.password.config.charset.special =
+                            json.data.password_symbols;
+                    }
                     configHandler.setPkiKey(json.data.pki_key);
                     configHandler.setPkiSize(json.data.pki_max_size);
                     configHandler.setCheckUpdates(json.data.check_updates);

@@ -111,6 +111,29 @@ use SP\Mvc\View\Template;
             </td>
         </tr>
         <tr>
+            <td class="descField">
+                <?php echo __('Password generator symbols'); ?>
+                <div id="help-account_password_symbols"
+                     class="icon material-icons <?php echo $icons->getIconHelp()->getClass(); ?>"><?php echo $icons->getIconHelp()->getIcon(); ?></div>
+                <div class="mdl-tooltip mdl-tooltip--large"
+                     for="help-account_password_symbols">
+                    <p>
+                        <?php echo __('Symbols that the password generator can use. Only ASCII symbols are kept. An empty field sets the default symbols.'); ?>
+                    </p>
+                </div>
+            </td>
+            <td class="valField">
+                <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                    <input id="account_password_symbols" name="account_password_symbols"
+                           type="text" maxlength="32" autocomplete="off" spellcheck="false"
+                           class="mdl-textfield__input mdl-color-text--indigo-400"
+                           value="<?php echo htmlspecialchars($configData->getPasswordSymbols(), ENT_QUOTES); ?>"/>
+                    <label class="mdl-textfield__label"
+                           for="account_password_symbols"><?php echo __('Symbols'); ?></label>
+                </div>
+            </td>
+        </tr>
+        <tr>
             <td class="descField"></td>
             <td class="valField">
                 <ul class="config-accounts-list-action mdl-list">

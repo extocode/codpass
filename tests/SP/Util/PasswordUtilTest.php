@@ -56,6 +56,19 @@ class PasswordUtilTest extends TestCase
         }
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('unit')]
+    public function testCleanGeneratorSymbols()
+    {
+        $this->assertSame('!#$', PasswordUtil::cleanGeneratorSymbols("$#!!a1 Z\u{b7}\u{bf}\n$"));
+        $this->assertSame('<>', PasswordUtil::cleanGeneratorSymbols('><'));
+        $this->assertSame(PasswordUtil::GENERATOR_SYMBOLS, PasswordUtil::cleanGeneratorSymbols(''));
+        $this->assertSame(PasswordUtil::GENERATOR_SYMBOLS, PasswordUtil::cleanGeneratorSymbols('abc 123'));
+        $this->assertSame(
+            count_chars(PasswordUtil::GENERATOR_SYMBOLS, 3),
+            PasswordUtil::cleanGeneratorSymbols(PasswordUtil::GENERATOR_SYMBOLS)
+        );
+    }
+
     public function testRandomPassword()
     {
         $lengths = [16, 32, 64];

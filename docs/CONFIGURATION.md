@@ -40,6 +40,17 @@ the proxy. To use the `Forwarded`, `X-Forwarded-For`, `X-Forwarded-Host` and
 
 Headers from other addresses are ignored, because each client can send them.
 
+### Password generator symbols
+
+The password generator in the browser uses letters, numbers and symbols.
+The administrator sets the symbols in **Configuration > Accounts > Password generator symbols**.
+codPass keeps only ASCII symbols and removes symbols that occur more than one time.
+An empty field sets the default symbols:
+
+```
+!"\@|#$~%&/()=?'^*[];,_-{}
+```
+
 ### Mail
 
 SMTP settings used for email notifications and account-related requests:
