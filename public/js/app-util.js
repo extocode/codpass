@@ -365,7 +365,7 @@ sysPass.Util = function (log) {
                 numlength: 12,
             },
             charset: {
-                special: "!\"\\·@|#$~%&/()=?'¿¡^*[]·;,_-{}<>",
+                special: "!\"\\@|#$~%&/()=?'^*[];,_-{}",
                 number: "1234567890",
                 char: "abcdefghijklmnopqrstuvwxyz",
             },
@@ -397,17 +397,16 @@ sysPass.Util = function (log) {
                 }
             }
 
-            const getRandomChar = function (min, max) {
-                return chars.charAt(Math.floor(Math.random() * max + min));
-            };
-
             const generateRandom = function () {
+                // The modulo bias is below 1e-7 for a set of 100 characters.
+                const values = new Uint32Array(password.config.complexity.numlength);
                 let out = "";
-                let i = 0;
 
-                for (; i++ < password.config.complexity.numlength; ) {
-                    out += getRandomChar(0, chars.length - 1);
-                }
+                crypto.getRandomValues(values);
+
+                values.forEach(function (value) {
+                    out += chars.charAt(value % chars.length);
+                });
 
                 return out;
             };
@@ -419,7 +418,7 @@ sysPass.Util = function (log) {
 
                 if (password.config.complexity.symbols) {
                     const res = inPassArray.some(function (el) {
-                        return password.config.charset.special.indexOf(el) > 0;
+                        return password.config.charset.special.indexOf(el) !== -1;
                     });
 
                     if (res === false) {
@@ -429,7 +428,7 @@ sysPass.Util = function (log) {
 
                 if (password.config.complexity.numbers) {
                     const res = inPassArray.some(function (el) {
-                        return password.config.charset.number.indexOf(el) > 0;
+                        return password.config.charset.number.indexOf(el) !== -1;
                     });
 
                     if (res === false) {
@@ -439,7 +438,7 @@ sysPass.Util = function (log) {
 
                 if (password.config.complexity.chars) {
                     const res = inPassArray.some(function (el) {
-                        return password.config.charset.char.indexOf(el) > 0;
+                        return password.config.charset.char.indexOf(el) !== -1;
                     });
 
                     if (res === false) {
@@ -453,7 +452,7 @@ sysPass.Util = function (log) {
                 ) {
                     const chars = password.config.charset.char.toUpperCase();
                     const res = inPassArray.some(function (el) {
-                        return chars.indexOf(el) > 0;
+                        return chars.indexOf(el) !== -1;
                     });
 
                     if (res === false) {
