@@ -15,6 +15,21 @@ We will acknowledge your report and work with you on a fix and disclosure timeli
 
 ## Security Advisories
 
+### codPass 4.0.7
+
+codPass 4.0.6 and older do not check permissions in these web actions. A logged-in user can call them without the profile permission and without access to the account. Upgrade to 4.0.7 or later.
+
+| Module | Actions | Problem |
+|---|---|---|
+| `account` | `saveCreate`, `saveCopy`, `saveEdit`, `saveEditPass`, `saveEditRestore`, `saveDelete` | Create, change, restore or delete accounts without permission |
+| `accountManager` | `delete`, `saveBulkEdit` | Delete or bulk edit accounts without permission |
+| `accountHistoryManager` | `delete`, `restore` | Delete or restore account history without permission |
+| `plugin` | `enable`, `disable`, `reset` | Change the plugin state without permission |
+
+The actions that show a password are not affected.
+
+If untrusted users have a login, examine the event log for unexpected account changes and deletions.
+
 ### codPass 4.0.4
 
 codPass 4.0.3 and older contain these published sysPass vulnerabilities. Upgrade to 4.0.4 or later.
