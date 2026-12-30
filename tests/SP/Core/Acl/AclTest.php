@@ -99,6 +99,24 @@ class AclTest extends TestCase
     }
 
     /**
+     * A user without the user management permission can change only the own password.
+     * The route gives the user id as a string.
+     */
+    public function testCheckUserAccessEditOwnPass()
+    {
+        $userData = new UserLoginResponse();
+        $userData->setId(2);
+
+        $this->context->setUserData($userData);
+        $this->context->setUserProfile(new ProfileData());
+
+        $this->assertTrue($this->acl->checkUserAccess(ActionsInterface::USER_EDIT_PASS, '2'));
+        $this->assertTrue($this->acl->checkUserAccess(ActionsInterface::USER_EDIT_PASS, 2));
+        $this->assertFalse($this->acl->checkUserAccess(ActionsInterface::USER_EDIT_PASS, '3'));
+        $this->assertFalse($this->acl->checkUserAccess(ActionsInterface::USER_EDIT_PASS));
+    }
+
+    /**
      * @param int[] $actionsId Masked action Id
      */
     private function checkUserAccess(array $actionsId)

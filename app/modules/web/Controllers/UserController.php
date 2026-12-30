@@ -278,6 +278,9 @@ final class UserController extends ControllerBase implements CrudControllerInter
                 return $this->returnJsonResponse(JsonResponse::JSON_ERROR, __u('You don\'t have permission to do this operation'));
             }
 
+            // The form has the guard against the deletion of the own user.
+            (new UserForm($this->dic, $id ?? $this->getItemsIdFromRequest($this->request)))->validate(Acl::USER_DELETE);
+
             if ($id === null) {
                 $this->userService->deleteByIdBatch($this->getItemsIdFromRequest($this->request));
 

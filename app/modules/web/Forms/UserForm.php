@@ -135,7 +135,7 @@ final class UserForm extends FormBase implements FormInterface
     private function isDemo(): bool
     {
         return $this->configData->isDemoEnabled()
-            && $this->itemId === 2 // FIXME: Ugly!!
+            && is_scalar($this->itemId) && (int) $this->itemId === 2 // FIXME: Ugly!!
             && $this->context->getUserData()->getIsAdminApp() === 0;
     }
 
@@ -171,7 +171,8 @@ final class UserForm extends FormBase implements FormInterface
         $userData = $this->context->getUserData();
 
         if ((is_array($this->itemId) && in_array($userData->getId(), $this->itemId))
-            || $this->itemId === $userData->getId()
+            // The item id of a single delete comes from the route as a string.
+            || (is_scalar($this->itemId) && (int) $this->itemId === (int) $userData->getId())
         ) {
             throw new ValidationException(__u('Unable to delete, user in use'));
         }
