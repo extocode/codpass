@@ -305,7 +305,7 @@ final class AccountController extends ControllerBase
 
             $accountSearchFilter->setLimitCount($this->apiService->getParamInt('count', false, 50));
             $accountSearchFilter->setLimitStart($this->apiService->getParamInt('offset', false, 0));
-            $accountSearchFilter->setGlobalSearch((bool)$this->apiService->getParamInt('gsearch', false, 1));
+            $accountSearchFilter->setGlobalSearch((bool)$this->apiService->getParamInt('gsearch', false, 0));
             $accountSearchFilter->setSortOrder($this->apiService->getParamInt('order', false, AccountSearchFilter::SORT_DEFAULT));
 
             $this->returnResponse(

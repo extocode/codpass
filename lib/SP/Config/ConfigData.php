@@ -228,6 +228,11 @@ final class ConfigData implements JsonSerializable
     private array $mailRecipients = [];
 
     /**
+     * @var array IP addresses of the reverse proxies whose Forwarded and X-Forwarded-* headers are used
+     */
+    private array $trustedProxies = [];
+
+    /**
      * @var string
      */
     private $mailFeedback = '';
@@ -1957,6 +1962,19 @@ final class ConfigData implements JsonSerializable
     public function getMailRecipients(): array
     {
         return (array) $this->mailRecipients;
+    }
+
+    /**
+     * @return string[]
+     */
+    public function getTrustedProxies(): array
+    {
+        return array_map(strval(...), $this->trustedProxies);
+    }
+
+    public function setTrustedProxies(array $trustedProxies): void
+    {
+        $this->trustedProxies = $trustedProxies;
     }
 
     public function setMailRecipients(array $mailRecipients): void

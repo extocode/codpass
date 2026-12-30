@@ -469,14 +469,10 @@ final class SyspassImport extends XmlImportBase implements ImportInterface
                             ->addDetail(__u('Account imported'), $accountRequest->name))
                     );
                 } catch (Exception $e) {
-                    // DEBUG: Throw the first error to show the problem
-                    throw new ImportException(sprintf(
-                        'IMPORT FAILED for "%s": %s | catId=%s, clientId=%s',
-                        $accountRequest->name ?? 'unknown',
-                        $e->getMessage(),
-                        $accountRequest->categoryId ?? 'NULL',
-                        $accountRequest->clientId ?? 'NULL'
-                    ));
+                    // One account that fails must not stop the import of the other accounts.
+                    processException($e);
+
+                    $this->eventDispatcher->notifyEvent('exception', new Event($e));
                 }
             }
         );

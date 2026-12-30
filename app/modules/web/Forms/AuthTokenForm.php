@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Forms;
 
+use Psr\Container\ContainerInterface;
+use SP\Core\Acl\Acl;
 use SP\Core\Acl\ActionsInterface;
 use SP\Core\Exceptions\ValidationException;
 use SP\DataModel\AuthTokenData;
@@ -47,6 +49,16 @@ final class AuthTokenForm extends FormBase implements FormInterface
      * @var bool
      */
     protected $refresh = false;
+
+    /**
+     * @var Acl
+     */
+    private $acl;
+
+    protected function initialize(ContainerInterface $container): void
+    {
+        $this->acl = $container->get(Acl::class);
+    }
 
     /**
      * Validar el formulario
@@ -91,14 +103,44 @@ final class AuthTokenForm extends FormBase implements FormInterface
             throw new ValidationException(__u('User not set'));
         }
 
-        if (0 === $this->authTokenData->getActionId()) {
+        if (0 === $this->authTokenData->getActionId()
+            || !array_key_exists($this->authTokenData->getActionId(), AuthTokenService::getTokenActions())
+        ) {
             throw new ValidationException(__u('Action not set'));
         }
+
+        $this->checkGrant();
 
         if ((AuthTokenService::isSecuredAction($this->authTokenData->getActionId()) || $this->isRefresh())
             && empty($this->authTokenData->getHash())
         ) {
             throw new ValidationException(__u('Password cannot be blank'));
+        }
+    }
+
+    /**
+     * Makes sure that the token does not give more permissions than its creator has.
+     *
+     * An application administrator can make each token.
+     * A different user can make a token only for the own user and for an action that the own profile permits.
+     *
+     * @throws ValidationException
+     */
+    private function checkGrant(): void
+    {
+        $userData = $this->context->getUserData();
+
+        if ($userData->getIsAdminApp()) {
+            return;
+        }
+
+        $actionId = $this->authTokenData->getActionId();
+
+        if ((int) $this->authTokenData->getUserId() !== (int) $userData->getId()
+            // Each user can search accounts. The profile check has no rule for this action.
+            || ($actionId !== ActionsInterface::ACCOUNT_SEARCH && !$this->acl->checkUserAccess($actionId))
+        ) {
+            throw new ValidationException(__u('You don\'t have permission to do this operation'));
         }
     }
 
