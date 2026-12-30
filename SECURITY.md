@@ -15,6 +15,18 @@ We will acknowledge your report and work with you on a fix and disclosure timeli
 
 ## Security Advisories
 
+### codPass 4.3.0
+
+codPass 4.2.1 and older have these problems. Upgrade to 4.3.0 or later.
+
+| Area | Problem |
+|---|---|
+| Host header | The application made URLs from the `Host` header of the request. The links in the password reset mail and in other mails could point to a different host (CVE-2025-25477). |
+| Cross-site scripting | Names that an import wrote to the database were shown without an escape: client, category, tag and file names, the account URL, grid cells and notification fields (CVE-2025-25476, CVE-2024-42904, CVE-2022-4930, CVE-2017-9306). |
+| Backup | The backup contained a `tar` command for the shell (CVE-2026-63725, CVE-2026-65711). The arguments were escaped since 4.0.4. The command is removed. |
+| PHP packages | 11 packages had open advisories, for example guzzle, phpmailer, phpseclib and symfony/mime. |
+| Script libraries | jQuery 3.3.1 and moment 2.16.0 had open advisories. The application uses jQuery 3.7.1 and moment 2.31.0. |
+
 ### codPass 4.2.1
 
 codPass 4.2.0 and older have this problem. Upgrade to 4.2.1 or later.

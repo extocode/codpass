@@ -62,6 +62,20 @@ writes the configuration and makes the database.
 After the installer finishes, see [CONFIGURATION.md](CONFIGURATION.md) for the
 configurable areas (authentication, mail, backup, encryption).
 
+## Upgrade to 4.3.0
+
+Replace the application files with the release. No database upgrade is
+necessary. Examine these points before you upgrade:
+
+- **Application URL.** Set the application URL in the site configuration.
+  Without it, the application refuses each password reset request, because the
+  link in the mail must not come from the `Host` header of the request.
+- **Different host names.** If the application URL is set, the mails and the
+  theme files use this URL. Make sure that the browsers of the users can get
+  access to it.
+- **Browser cache.** Tell the users to load the page again without the cache.
+  The release has new script libraries.
+
 ## Upgrade to 4.1.0
 
 Replace the application files with the release. No database upgrade is
