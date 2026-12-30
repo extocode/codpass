@@ -180,6 +180,8 @@ body.userpassreset {
         opacity: .5; }
       #box-pub-noheader .box-form form fieldset#box-data .extra-hidden {
         display: none; }
+      #box-pub-noheader .box-form form fieldset#box-data .extra-hidden.extra-visible {
+        display: block; }
     #box-pub-noheader .box-form div#box-buttons {
       margin-top: 2em;
       text-align: center; }
