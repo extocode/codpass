@@ -45,7 +45,9 @@ Headers from other addresses are ignored, because each client can send them.
 The password generator in the browser uses letters, numbers and symbols.
 The administrator sets the symbols in **Configuration > Accounts > Password generator symbols**.
 codPass keeps only ASCII symbols and removes symbols that occur more than one time.
-An empty field sets the default symbols:
+The administrator also sets the default length and the default use of uppercase letters, numbers and symbols.
+Each user can change these settings in the browser for the current page.
+An empty symbols field sets the default symbols:
 
 ```
 !"\@|#$~%&/()=?'^*[];,_-{}

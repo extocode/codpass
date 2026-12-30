@@ -134,6 +134,81 @@ use SP\Mvc\View\Template;
             </td>
         </tr>
         <tr>
+            <td class="descField">
+                <?php echo __('Password generator length'); ?>
+                <div id="help-account_password_length"
+                     class="icon material-icons <?php echo $icons->getIconHelp()->getClass(); ?>"><?php echo $icons->getIconHelp()->getIcon(); ?></div>
+                <div class="mdl-tooltip mdl-tooltip--large"
+                     for="help-account_password_length">
+                    <p>
+                        <?php echo __('Default settings of the password generator. Each user can change them for the current page.'); ?>
+                    </p>
+                </div>
+            </td>
+            <td class="valField">
+                <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
+                    <input id="account_password_length" name="account_password_length"
+                           type="number" min="1" max="117"
+                           class="mdl-textfield__input mdl-color-text--indigo-400"
+                           value="<?php echo $configData->getPasswordComplexity()['numlength']; ?>"/>
+                    <label class="mdl-textfield__label"
+                           for="account_password_length"><?php echo __('Length'); ?></label>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="descField"></td>
+            <td class="valField">
+                <ul class="config-accounts-list-action mdl-list">
+                    <li class="mdl-list__item mdl-list__item--two-line">
+                        <div class="mdl-switch__box">
+                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                   for="account_password_uppercase">
+                                <input type="checkbox"
+                                       id="account_password_uppercase"
+                                       class="mdl-switch__input"
+                                       name="account_password_uppercase" <?php echo $configData->getPasswordComplexity()['uppercase'] ? 'checked' : ''; ?>/>
+                            </label>
+                        </div>
+                        <span class="mdl-list__item-primary-content">
+                            <span><?php echo __('Generated passwords with uppercase letters'); ?></span>
+                            <span class="mdl-list__item-sub-title"><?php echo __('Default setting of the password generator.'); ?></span>
+                        </span>
+                    </li>
+                    <li class="mdl-list__item mdl-list__item--two-line">
+                        <div class="mdl-switch__box">
+                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                   for="account_password_numbers">
+                                <input type="checkbox"
+                                       id="account_password_numbers"
+                                       class="mdl-switch__input"
+                                       name="account_password_numbers" <?php echo $configData->getPasswordComplexity()['numbers'] ? 'checked' : ''; ?>/>
+                            </label>
+                        </div>
+                        <span class="mdl-list__item-primary-content">
+                            <span><?php echo __('Generated passwords with numbers'); ?></span>
+                            <span class="mdl-list__item-sub-title"><?php echo __('Default setting of the password generator.'); ?></span>
+                        </span>
+                    </li>
+                    <li class="mdl-list__item mdl-list__item--two-line">
+                        <div class="mdl-switch__box">
+                            <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                                   for="account_password_symbols_enabled">
+                                <input type="checkbox"
+                                       id="account_password_symbols_enabled"
+                                       class="mdl-switch__input"
+                                       name="account_password_symbols_enabled" <?php echo $configData->getPasswordComplexity()['symbols'] ? 'checked' : ''; ?>/>
+                            </label>
+                        </div>
+                        <span class="mdl-list__item-primary-content">
+                            <span><?php echo __('Generated passwords with symbols'); ?></span>
+                            <span class="mdl-list__item-sub-title"><?php echo __('Default setting of the password generator.'); ?></span>
+                        </span>
+                    </li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
             <td class="descField"></td>
             <td class="valField">
                 <ul class="config-accounts-list-action mdl-list">
