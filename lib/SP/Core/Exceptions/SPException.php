@@ -65,9 +65,9 @@ class SPException extends Exception
      * @param int            $type
      * @param string         $hint
      * @param int            $code
-     * @param Exception|null $previous
+     * @param \Throwable|null $previous
      */
-    public function __construct($message, $type = self::ERROR, $hint = null, $code = 0, ?Exception $previous = null)
+    public function __construct($message, $type = self::ERROR, $hint = null, $code = 0, ?\Throwable $previous = null)
     {
         $this->type = $type;
         $this->hint = $hint;

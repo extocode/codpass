@@ -37,6 +37,7 @@ use SP\Core\Exceptions\ConstraintException;
 use SP\Core\Exceptions\InvalidArgumentException;
 use SP\Core\Exceptions\QueryException;
 use SP\Core\Exceptions\SPException;
+use Throwable;
 use SP\DataModel\ProfileData;
 use SP\DataModel\UserData;
 use SP\DataModel\UserGroupData;
@@ -318,7 +319,8 @@ final class Installer extends Service
 
             $configService->create(new \SP\DataModel\ConfigData('masterPwd', Hash::hashKey($this->installData->getMasterPassword())));
             $configService->create(new \SP\DataModel\ConfigData('lastupdatempass', time()));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
+            // A PHP Error (for example a TypeError) is not an Exception. Catch it too.
             processException($e);
 
             $this->dbs->rollback();
@@ -369,7 +371,8 @@ final class Installer extends Service
             if ($id === 0) {
                 throw new SPException(__u('Error while creating \'admin\' user'));
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
+            // A PHP Error (for example a TypeError) is not an Exception. Catch it too.
             processException($e);
 
             $this->dbs->rollback();

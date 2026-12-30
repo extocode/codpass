@@ -721,7 +721,7 @@ SET character_set_client = @saved_cs_client;
 /*!50001 SET character_set_results = utf8 */;
 /*!50001 SET collation_connection = utf8_general_ci */;
 /*!50001 CREATE ALGORITHM = UNDEFINED */
-  /*!50013 SQL SECURITY DEFINER */
+  /*!50013 SQL SECURITY INVOKER */
   /*!50001 VIEW `account_data_v` AS
 select `Account`.`id`                              AS `id`,
        `Account`.`name`                            AS `name`,
@@ -770,7 +770,7 @@ from ((((((`Account`
 /*!50001 SET character_set_results = utf8 */;
 /*!50001 SET collation_connection = utf8_general_ci */;
 /*!50001 CREATE ALGORITHM = UNDEFINED */
-  /*!50013 SQL SECURITY DEFINER */
+  /*!50013 SQL SECURITY INVOKER */
   /*!50001 VIEW `account_search_v` AS
 SELECT `Account`.`id`                                       AS `id`,
        `Account`.`clientId`                                 AS `clientId`,

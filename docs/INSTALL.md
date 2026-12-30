@@ -62,6 +62,23 @@ writes the configuration and makes the database.
 After the installer finishes, see [CONFIGURATION.md](CONFIGURATION.md) for the
 configurable areas (authentication, mail, backup, encryption).
 
+## Database views on installations older than 4.0.8
+
+Up to codPass 4.0.7 the installer created the views `account_data_v` and
+`account_search_v` with `SQL SECURITY DEFINER`. Their definer is the database
+user that ran the installer. If you delete that user, the account list fails
+with "An exception occured".
+
+New installations use `SQL SECURITY INVOKER`. On an existing installation, run
+this command once as a database administrator (replace `syspass` with your
+database name):
+
+```sh
+mariadb-dump --no-data syspass account_data_v account_search_v \
+  | sed 's/SQL SECURITY DEFINER/SQL SECURITY INVOKER/' \
+  | mariadb syspass
+```
+
 ## Docker
 
 sysPass historically shipped Docker images and a `docker-compose` setup. To run
