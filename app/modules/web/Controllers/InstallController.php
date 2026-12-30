@@ -87,7 +87,7 @@ final class InstallController extends ControllerBase
         $installData->setAdminPass($this->request->analyzeEncrypted('adminpass'));
         $installData->setMasterPassword($this->request->analyzeEncrypted('masterpassword'));
         $installData->setDbAdminUser($this->request->analyzeString('dbuser', 'root'));
-        $installData->setDbAdminPass($this->request->analyzeEncrypted('dbpass'));
+        $installData->setDbAdminPass($this->request->analyzeEncrypted('dbpass', true));
         $installData->setDbName($this->request->analyzeString('dbname', 'syspass'));
         $installData->setDbHost($this->request->analyzeString('dbhost', 'localhost'));
         $installData->setHostingMode($this->request->analyzeBool('hostingmode', false));

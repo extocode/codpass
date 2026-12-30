@@ -61,7 +61,7 @@ final class ConfigDokuWikiController extends SimpleControllerBase
         $dokuWikiUrl = $this->request->analyzeString('dokuwiki_url');
         $dokuWikiUrlBase = $this->request->analyzeString('dokuwiki_urlbase');
         $dokuWikiUser = $this->request->analyzeString('dokuwiki_user');
-        $dokuWikiPass = $this->request->analyzeEncrypted('dokuwiki_pass');
+        $dokuWikiPass = $this->request->analyzeEncrypted('dokuwiki_pass', true);
         $dokuWikiNamespace = $this->request->analyzeString('dokuwiki_namespace');
 
         // Valores para la conexión a la API de DokuWiki

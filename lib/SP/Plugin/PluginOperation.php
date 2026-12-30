@@ -71,7 +71,7 @@ final readonly class PluginOperation
         $itemData->setItemId($itemId);
         $itemData->setData(serialize($data));
 
-        return $this->pluginDataService->create($itemData)->getLastId();
+        return (int) $this->pluginDataService->create($itemData)->getLastId();
     }
 
     /**

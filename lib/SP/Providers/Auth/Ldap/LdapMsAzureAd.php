@@ -172,7 +172,14 @@ final class LdapMsAzureAd extends Ldap
             return $server;
         }
 
-        $dnsServerQuery = '_msdcs' . substr($server, strpos($server, '.'));
+        $dotPosition = strpos($server, '.');
+
+        // A host name without a domain has no DNS zone to query.
+        if ($dotPosition === false) {
+            return $server;
+        }
+
+        $dnsServerQuery = '_msdcs' . substr($server, $dotPosition);
 
         logger(sprintf('Querying DNS zone: %s', $dnsServerQuery));
 
@@ -188,6 +195,6 @@ final class LdapMsAzureAd extends Ldap
             $adServers[] = $record['target'];
         }
 
-        return count($adServers) > 0 ? array_rand($adServers) : $server;
+        return count($adServers) > 0 ? $adServers[array_rand($adServers)] : $server;
     }
 }

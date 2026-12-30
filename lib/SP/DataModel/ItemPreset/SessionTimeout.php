@@ -69,7 +69,7 @@ class SessionTimeout
     private function setMask(array $parse): void
     {
         if (isset($parse['cidr'])) {
-            $this->mask = Address::cidrToDec($parse['cidr']);
+            $this->mask = Address::cidrToDec((int) $parse['cidr']);
         } elseif (isset($parse['mask'])) {
             $this->mask = $parse['mask'];
         } else {

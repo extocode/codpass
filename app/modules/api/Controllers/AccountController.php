@@ -138,7 +138,8 @@ final class AccountController extends ControllerBase
             $accountRequest->id = $this->apiService->getParamInt('id', true);
             // CVE-2026-65709: the token gives the action, the account ACL gives the object.
             $this->accountService->checkAccess(ActionsInterface::ACCOUNT_EDIT_PASS, $accountRequest->id);
-            $accountRequest->pass = $this->apiService->getParamString('pass', true);
+            // A password is not text to clean. Keep each character.
+            $accountRequest->pass = $this->apiService->getParamRaw('pass', true);
             $accountRequest->passDateChange = $this->apiService->getParamInt('expireDate');
             $accountRequest->userEditId = $this->context->getUserData()->getId();
 

@@ -111,6 +111,8 @@ final class ApiService extends Service
         } catch (NoSuchItemException $e) {
             logger($e->getMessage(), 'ERROR');
 
+            $this->addTracking();
+
             // For security reasons there won't be any hint about a not found token...
             throw new ServiceException(
                 __u('Internal error'),
@@ -185,7 +187,7 @@ final class ApiService extends Service
     public function getHelp($action): array
     {
         if ($this->helpClass !== null) {
-            return call_user_func($this->helpClass->getHelpFor(...), $action);
+            return call_user_func([$this->helpClass, 'getHelpFor'], $action);
         }
 
         return [];
@@ -231,7 +233,9 @@ final class ApiService extends Service
     private function getMasterPassFromVault()
     {
         try {
+            // JSON can give a number. The hash functions need a string.
             $tokenPass = $this->getParam('tokenPass', true);
+            $tokenPass = is_scalar($tokenPass) ? (string) $tokenPass : '';
 
             if (!Hash::checkHashKey($tokenPass, $this->authTokenData->getHash())) {
                 $this->accessDenied();
@@ -294,6 +298,15 @@ final class ApiService extends Service
     public function getParamArray($param, $required = false, $default = null): ?array
     {
         $array = $this->getParam($param, $required, $default);
+
+        if ($array !== null && !is_array($array)) {
+            throw new ServiceException(
+                __u('Wrong parameters'),
+                ServiceException::ERROR,
+                $this->getHelp($this->apiRequest->getMethod()),
+                JsonRpcResponse::INVALID_PARAMS
+            );
+        }
 
         if ($array !== null) {
             return Filter::getArray($array);

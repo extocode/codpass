@@ -121,7 +121,7 @@ final class ConfigGeneralController extends SimpleControllerBase
         $proxyServer = $this->request->analyzeString('proxy_server');
         $proxyPort = $this->request->analyzeInt('proxy_port', 8080);
         $proxyUser = $this->request->analyzeString('proxy_user');
-        $proxyPass = $this->request->analyzeEncrypted('proxy_pass');
+        $proxyPass = $this->request->analyzeEncrypted('proxy_pass', true);
 
         // Valores para Proxy
         if ($proxyEnabled && (!$proxyServer || !$proxyPort)) {

@@ -129,7 +129,34 @@ final class LdapConnection implements LdapConnectionInterface
             @ldap_set_option($this->ldapHandler, LDAP_OPT_DEBUG_LEVEL, 7);
         }
 
+        $this->connectTls();
+
         return true;
+    }
+
+    /**
+     * Starts TLS on the connection if the TLS setting is on.
+     *
+     * @throws LdapException
+     */
+    private function connectTls(): void
+    {
+        if (!$this->ldapParams->isTlsEnabled()) {
+            return;
+        }
+
+        if (@ldap_start_tls($this->ldapHandler) === false) {
+            $this->eventDispatcher->notifyEvent(
+                'ldap.connect.tls',
+                new Event($this, EventMessage::factory()
+                    ->addDescription(__u('Unable to connect to LDAP server'))
+                    ->addDetail(__u('Server'), $this->getServer())
+                    ->addDetail('TLS', __u('ON'))
+                    ->addDetail('LDAP ERROR', self::getLdapErrorMessage($this->ldapHandler)))
+            );
+
+            throw new LdapException(__u('Unable to connect to LDAP server'));
+        }
     }
 
     /**
@@ -171,7 +198,9 @@ final class LdapConnection implements LdapConnectionInterface
     public function getServerUri(): string
     {
         $server = $this->getServer();
+        // The port can be a string from the server setting.
         $port = $this->ldapParams->getPort();
+        $port = $port === null ? null : (int) $port;
 
         if (str_contains($server, '://')) {
             return $server . ':' . $port;

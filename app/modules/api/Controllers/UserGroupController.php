@@ -35,7 +35,7 @@ use SP\Core\Events\EventMessage;
 use SP\Core\Exceptions\InvalidClassException;
 use SP\DataModel\ItemSearchData;
 use SP\DataModel\UserGroupData;
-use SP\Modules\Api\Controllers\Help\TagHelp;
+use SP\Modules\Api\Controllers\Help\UserGroupHelp;
 use SP\Services\Api\ApiResponse;
 use SP\Services\UserGroup\UserGroupService;
 
@@ -203,6 +203,6 @@ final class UserGroupController extends ControllerBase
     protected function initialize(): void
     {
         $this->userGroupService = $this->dic->get(UserGroupService::class);
-        $this->apiService->setHelpClass(TagHelp::class);
+        $this->apiService->setHelpClass(UserGroupHelp::class);
     }
 }
