@@ -15,6 +15,18 @@ We will acknowledge your report and work with you on a fix and disclosure timeli
 
 ## Security Advisories
 
+### codPass 4.1.0
+
+codPass 4.0.8 and older have these problems. Upgrade to 4.1.0 or later.
+
+| Area | Problem |
+|---|---|
+| Passwords | The web module removed tags and outer spaces from the login, master, user and API token passwords before the hash. A password such as `a<b` was the same as `a`. Passwords that were set before 4.1.0 continue to work. Set them again to use the full password. |
+| LDAP | The login did not use StartTLS when the TLS setting was on. |
+| API tokens | A user with the permission to manage API tokens could make a token for a different user and for each action. |
+| API backup | `config/backup` and `config/export` wrote to each path that the request gave. |
+| Client address | Each client could set its address for the event log and the login attempt limit with a request header. |
+
 ### codPass 4.0.8
 
 codPass 4.0.7 and older have these problems. Upgrade to 4.0.8 or later.
