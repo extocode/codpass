@@ -62,6 +62,27 @@ writes the configuration and makes the database.
 After the installer finishes, see [CONFIGURATION.md](CONFIGURATION.md) for the
 configurable areas (authentication, mail, backup, encryption).
 
+## Upgrade to 4.1.0
+
+Replace the application files with the release. No database upgrade is
+necessary. Examine these points before you upgrade:
+
+- **LDAP with the TLS setting on.** The login now uses StartTLS. If your LDAP
+  server does not support StartTLS on the `ldap://` connection, the LDAP login
+  fails. Turn the TLS setting off or use an `ldaps://` server address.
+- **Reverse proxy.** The `Forwarded` and `X-Forwarded-*` headers are used only
+  for the proxies in `trustedProxies`. See [CONFIGURATION.md](CONFIGURATION.md).
+- **API `config/backup` and `config/export`.** The `path` parameter must be a
+  directory in the backup directory of the application.
+- **API `account/search`.** Global search is off by default. Send `gsearch=1`
+  to turn it on.
+- **API tokens.** Only an application administrator can make a token for a
+  different user. Tokens that exist stay valid.
+- **Passwords.** Passwords with `<` or with outer spaces that were set before
+  4.1.0 were stored in a shortened form. They continue to work. Set them again
+  to use the full password. Examine account passwords that contain `<`: the
+  stored value can be shortened.
+
 ## Database views on installations older than 4.0.8
 
 Up to codPass 4.0.7 the installer created the views `account_data_v` and
