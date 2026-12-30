@@ -15,6 +15,14 @@ We will acknowledge your report and work with you on a fix and disclosure timeli
 
 ## Security Advisories
 
+### codPass 4.2.1
+
+codPass 4.2.0 and older have this problem. Upgrade to 4.2.1 or later.
+
+| Area | Problem |
+|---|---|
+| File upload | The name of an attachment could contain control characters. A line break in the name changed the headers of the download (CVE-2025-25478). |
+
 ### codPass 4.2.0
 
 codPass 4.1.0 and older have this problem. Upgrade to 4.2.0 or later.

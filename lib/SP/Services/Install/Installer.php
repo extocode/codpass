@@ -62,11 +62,11 @@ final class Installer extends Service
     /**
      * sysPass' version and build number
      */
-    public const VERSION = [4, 2, 0];
+    public const VERSION = [4, 2, 1];
 
-    public const VERSION_TEXT = '4.2.0';
+    public const VERSION_TEXT = '4.2.1';
 
-    public const BUILD = 26123005;
+    public const BUILD = 26123006;
 
     private ?\SP\Services\Install\MySQL $dbs = null;
 
