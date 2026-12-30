@@ -71,6 +71,10 @@ body.userpassreset {
         .extra-hidden {
           display: none;
         }
+        // The login script adds this class to show the field.
+        .extra-hidden.extra-visible {
+          display: block;
+        }
         margin-bottom: 2em;
       }
     }
