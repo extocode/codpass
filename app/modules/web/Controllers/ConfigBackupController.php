@@ -162,7 +162,7 @@ final class ConfigBackupController extends SimpleControllerBase
         try {
             SessionContext::close();
 
-            $filePath = XmlExportService::getExportFilename(BACKUP_PATH, $this->configData->getExportHash(), true);
+            $filePath = XmlExportService::getExportFilename(BACKUP_PATH, (string) $this->configData->getExportHash(), true);
 
             $file = new FileHandler($filePath);
             $file->checkFileExists();
@@ -209,7 +209,7 @@ final class ConfigBackupController extends SimpleControllerBase
         try {
             SessionContext::close();
 
-            $filePath = FileBackupService::getAppBackupFilename(BACKUP_PATH, $this->configData->getBackupHash(), true);
+            $filePath = FileBackupService::getAppBackupFilename(BACKUP_PATH, (string) $this->configData->getBackupHash(), true);
 
             $file = new FileHandler($filePath);
             $file->checkFileExists();
@@ -256,7 +256,7 @@ final class ConfigBackupController extends SimpleControllerBase
         try {
             SessionContext::close();
 
-            $filePath = FileBackupService::getDbBackupFilename(BACKUP_PATH, $this->configData->getBackupHash(), true);
+            $filePath = FileBackupService::getDbBackupFilename(BACKUP_PATH, (string) $this->configData->getBackupHash(), true);
 
             $file = new FileHandler($filePath);
             $file->checkFileExists();

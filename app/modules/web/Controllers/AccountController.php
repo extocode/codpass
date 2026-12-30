@@ -1200,7 +1200,7 @@ final class AccountController extends ControllerBase implements CrudControllerIn
             $this->session->resetAppStatus();
 
             // Reset de los datos de ACL de cuentas
-            AccountAclService::clearAcl($this->session->getUserData()->getId());
+            AccountAclService::clearAcl((string) $this->session->getUserData()->getId());
         }
 
         $this->accountService = $this->dic->get(AccountService::class);

@@ -74,7 +74,7 @@ final class CustomFieldDefForm extends FormBase implements FormInterface
         $this->customFieldDefData->setModuleId($this->request->analyzeInt('module'));
         $this->customFieldDefData->setHelp($this->request->analyzeString('help'));
         $this->customFieldDefData->setRequired($this->request->analyzeBool('required', false));
-        $this->customFieldDefData->setIsEncrypted($this->request->analyzeBool('encrypted', false));
+        $this->customFieldDefData->setIsEncrypted((int) $this->request->analyzeBool('encrypted', false));
     }
 
     /**

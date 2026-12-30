@@ -66,7 +66,7 @@ final class JsonRpcResponse
      *
      * @return string
      */
-    public static function getResponseException(Exception $e, int $id)
+    public static function getResponseException(\Throwable $e, int $id)
     {
         $data = ($e instanceof SPException) ? $e->getHint() : null;
 

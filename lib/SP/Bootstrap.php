@@ -191,7 +191,8 @@ final class Bootstrap
                     logger('Routing call: ' . $controllerClass . '::' . $method);
 
                     return call_user_func([new $controllerClass(self::$container, $method, $apiRequest), $method]);
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
+                    // A PHP Error (for example a TypeError) must also give a JSON-RPC answer.
                     processException($e);
 
                     /** @var Response $response */
@@ -335,7 +336,7 @@ final class Bootstrap
             || ($server->get('REDIRECT_HTTP_AUTHORIZATION') !== null
                 && preg_match('/Basic\s+(.*)$/i', $server->get('REDIRECT_HTTP_AUTHORIZATION'), $matches))
         ) {
-            [$name, $password] = explode(':', base64_decode($matches[1]), 2);
+            [$name, $password] = array_pad(explode(':', base64_decode($matches[1]), 2), 2, '');
             $server->set('PHP_AUTH_USER', strip_tags($name));
             $server->set('PHP_AUTH_PW', strip_tags($password));
         }

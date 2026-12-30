@@ -261,7 +261,7 @@ final class PublicLinkService extends Service
         $itemData->setMaxCountViews($this->config->getConfigData()->getPublinksMaxViews());
         $itemData->setUserId($this->context->getUserData()->getId());
 
-        return $this->publicLinkRepository->create($itemData)->getLastId();
+        return (int) $this->publicLinkRepository->create($itemData)->getLastId();
     }
 
     /**
@@ -287,7 +287,8 @@ final class PublicLinkService extends Service
     public function addLinkView(PublicLinkData $publicLinkData): void
     {
         /** @var array $useInfo */
-        $useInfo = unserialize($publicLinkData->getUseInfo(), ['allowed_classes' => false]);
+        // The use info is null until the first view of the link.
+        $useInfo = unserialize((string) $publicLinkData->getUseInfo(), ['allowed_classes' => false]) ?: [];
         $useInfo[] = self::getUseInfo($publicLinkData->getHash(), $this->request);
         $publicLinkData->setUseInfo($useInfo);
 

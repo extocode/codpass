@@ -599,7 +599,8 @@ final class ConfigData implements JsonSerializable
      */
     public function getProxyUser()
     {
-        return $this->proxyUser;
+        // The XML reader gives an integer for a value of digits only.
+        return $this->proxyUser === null ? null : (string) $this->proxyUser;
     }
 
     /**
@@ -619,7 +620,8 @@ final class ConfigData implements JsonSerializable
      */
     public function getProxyPass()
     {
-        return $this->proxyPass;
+        // The XML reader gives an integer for a value of digits only.
+        return $this->proxyPass === null ? null : (string) $this->proxyPass;
     }
 
     /**
@@ -799,7 +801,8 @@ final class ConfigData implements JsonSerializable
      */
     public function getLdapBindUser()
     {
-        return $this->ldapBindUser;
+        // The XML reader gives an integer for a value of digits only.
+        return $this->ldapBindUser === null ? null : (string) $this->ldapBindUser;
     }
 
     /**
@@ -937,7 +940,8 @@ final class ConfigData implements JsonSerializable
      */
     public function getDbName()
     {
-        return $this->dbName;
+        // The XML reader gives an integer for a value of digits only.
+        return $this->dbName === null ? null : (string) $this->dbName;
     }
 
     /**
@@ -957,7 +961,8 @@ final class ConfigData implements JsonSerializable
      */
     public function getDbPass()
     {
-        return $this->dbPass;
+        // The XML reader gives an integer for a value of digits only.
+        return $this->dbPass === null ? null : (string) $this->dbPass;
     }
 
     /**
@@ -977,7 +982,8 @@ final class ConfigData implements JsonSerializable
      */
     public function getDbUser()
     {
-        return $this->dbUser;
+        // The XML reader gives an integer for a value of digits only.
+        return $this->dbUser === null ? null : (string) $this->dbUser;
     }
 
     /**
@@ -1282,7 +1288,8 @@ final class ConfigData implements JsonSerializable
      */
     public function getMailPass()
     {
-        return $this->mailPass;
+        // The XML reader gives an integer for a value of digits only.
+        return $this->mailPass === null ? null : (string) $this->mailPass;
     }
 
     /**
@@ -1382,7 +1389,8 @@ final class ConfigData implements JsonSerializable
      */
     public function getMailUser()
     {
-        return $this->mailUser;
+        // The XML reader gives an integer for a value of digits only.
+        return $this->mailUser === null ? null : (string) $this->mailUser;
     }
 
     /**
@@ -1633,7 +1641,8 @@ final class ConfigData implements JsonSerializable
      */
     public function getLdapBindPass()
     {
-        return $this->ldapBindPass;
+        // The XML reader gives an integer for a value of digits only.
+        return $this->ldapBindPass === null ? null : (string) $this->ldapBindPass;
     }
 
     /**

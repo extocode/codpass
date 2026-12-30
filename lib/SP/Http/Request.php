@@ -94,7 +94,7 @@ final class Request
     private function detectHttps(): void
     {
         $this->https = Util::boolval($this->request->server()->get('HTTPS', 'off'))
-            || $this->request->server()->get('SERVER_PORT', 0) === 443;
+            || (int) $this->request->server()->get('SERVER_PORT', 0) === 443;
     }
 
     /**
@@ -164,7 +164,7 @@ final class Request
                 $matches
             )
         ) {
-            return array_filter(array_merge($matches[1], $matches[2]), fn(string $value): bool => $value !== '' && $value !== '0');
+            return array_values(array_filter(array_merge($matches[1], $matches[2]), fn(string $value): bool => $value !== '' && $value !== '0'));
         }
 
         // eg: X-Forwarded-For: 192.0.2.43, 2001:db8:cafe::17
@@ -209,14 +209,18 @@ final class Request
     /**
      * Analizar un valor encriptado y devolverlo desencriptado
      *
+     * @param bool $keepRaw Do not clean the value (no trim, no tag removal)
      *
      * @return string
      */
-    public function analyzeEncrypted(string $param)
+    public function analyzeEncrypted(string $param, bool $keepRaw = false)
     {
-        $encryptedData = $this->analyzeString($param);
+        // The browser does not encrypt the value at this time, thus the value is the clear text.
+        // analyzeString() removes tags and spaces, and that changes a password such as "a<b".
+        // Use $keepRaw for each secret that the application stores or sends to a different system.
+        $encryptedData = $keepRaw ? $this->params->get($param) : $this->analyzeString($param);
 
-        if ($encryptedData === null) {
+        if (!is_string($encryptedData)) {
             return '';
         }
 

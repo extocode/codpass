@@ -59,7 +59,7 @@ final class PluginService extends Service
      */
     public function create(PluginModel $itemData): int
     {
-        return $this->pluginRepository->create($itemData)->getLastId();
+        return (int) $this->pluginRepository->create($itemData)->getLastId();
     }
 
     /**
