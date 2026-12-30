@@ -42,6 +42,7 @@ use SP\DataModel\ClientData;
 use SP\DataModel\TagData;
 use SP\Services\Account\AccountRequest;
 use SP\Services\Export\XmlVerifyService;
+use SP\Util\Filter;
 use SP\Util\VersionUtil;
 
 defined('APP_ROOT') || die();
@@ -125,6 +126,14 @@ final class SyspassImport extends XmlImportBase implements ImportInterface
     protected function processEncrypted(): void
     {
         $hash = $this->xmlDOM->getElementsByTagName('Encrypted')->item(0)->getAttribute('hash');
+
+        if (!empty($hash)) {
+            // An export before 4.1.0 can have the cleaned form of the password.
+            $this->importParams->setImportPwd(Filter::resolveLegacySecret(
+                (string) $this->importParams->getImportPwd(),
+                fn(string $pass): bool => Hash::checkHashKey($pass, $hash)
+            ));
+        }
 
         if (!empty($hash) && !Hash::checkHashKey($this->importParams->getImportPwd(), $hash)) {
             throw new ImportException(__u('Wrong encryption password'));

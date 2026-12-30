@@ -46,6 +46,7 @@ use SP\Services\Crypt\TemporaryMasterPassService;
 use SP\Services\Crypt\UpdateMasterPassRequest;
 use SP\Services\ServiceException;
 use SP\Services\Task\TaskFactory;
+use SP\Util\Filter;
 
 /**
  * Class ConfigEncryptionController
@@ -70,7 +71,11 @@ final class ConfigEncryptionController extends SimpleControllerBase
 
         $mastePassService = $this->dic->get(MasterPassService::class);
 
-        $currentMasterPass = $this->request->analyzeEncrypted('current_masterpass');
+        // The stored hash can come from the cleaned form of the master password (before 4.1.0).
+        $currentMasterPass = Filter::resolveLegacySecret(
+            $this->request->analyzeEncrypted('current_masterpass'),
+            fn(string $pass): bool => $pass !== '' && $mastePassService->checkMasterPassword($pass)
+        );
         $newMasterPass = $this->request->analyzeEncrypted('new_masterpass');
         $newMasterPassR = $this->request->analyzeEncrypted('new_masterpass_repeat');
         $confirmPassChange = $this->request->analyzeBool('confirm_masterpass_change', false);

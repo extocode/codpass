@@ -13,6 +13,7 @@ use SP\Bootstrap;
 use SP\DataModel\CustomFieldDefinitionData;
 use SP\DataModel\ItemPreset\SessionTimeout;
 use SP\Http\Request;
+use SP\Util\Filter;
 
 /**
  * Tests for values that had the wrong type or lost characters after the strict types refactor.
@@ -35,14 +36,27 @@ class TypeRegressionTest extends TestCase
         $request = $this->request(['password' => ' pa<ss1> ']);
 
         try {
-            $this->assertSame(' pa<ss1> ', $request->analyzeEncrypted('password', true));
-            $this->assertSame('', $request->analyzeEncrypted('missing', true));
-            $this->assertSame('', $this->request(['password' => ['x']])->analyzeEncrypted('password', true));
+            $this->assertSame(' pa<ss1> ', $request->analyzeEncrypted('password'));
+            $this->assertSame('', $request->analyzeEncrypted('missing'));
+            $this->assertSame('', $this->request(['password' => ['x']])->analyzeEncrypted('password'));
         } finally {
             // The RSA service makes a key pair on its first use. Remove it.
             @unlink(CONFIG_PATH . DIRECTORY_SEPARATOR . 'key.pem');
             @unlink(CONFIG_PATH . DIRECTORY_SEPARATOR . 'pubkey.pem');
         }
+    }
+
+    public function testLegacySecretFallback(): void
+    {
+        $storedFromCleaned = fn(string $pass): bool => $pass === 'pa';
+        $storedFromRaw = fn(string $pass): bool => $pass === 'pa<ss1';
+
+        // A hash from before 4.1.0 matches only the cleaned form.
+        $this->assertSame('pa', Filter::resolveLegacySecret('pa<ss1', $storedFromCleaned));
+        // A new hash matches the password as typed.
+        $this->assertSame('pa<ss1', Filter::resolveLegacySecret('pa<ss1', $storedFromRaw));
+        // A wrong password stays as typed.
+        $this->assertSame('wrong<x', Filter::resolveLegacySecret('wrong<x', $storedFromCleaned));
     }
 
     public function testServerPortStringSetsHttps(): void

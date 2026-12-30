@@ -106,7 +106,7 @@ final class AccountForm extends FormBase implements FormInterface
         $this->accountRequest->url = $this->request->analyzeString('url');
         $this->accountRequest->notes = $this->request->analyzeUnsafeString('notes');
         $this->accountRequest->userEditId = $this->context->getUserData()->getId();
-        $this->accountRequest->pass = $this->request->analyzeEncrypted('password', true);
+        $this->accountRequest->pass = $this->request->analyzeEncrypted('password');
         $this->accountRequest->isPrivate = (int) $this->request->analyzeBool('private_enabled', false);
         $this->accountRequest->isPrivateGroup = (int) $this->request->analyzeBool('private_group_enabled', false);
 
@@ -132,7 +132,7 @@ final class AccountForm extends FormBase implements FormInterface
             throw new ValidationException(__u('A key is needed'));
         }
 
-        if ($this->request->analyzeEncrypted('password_repeat', true) !== $this->accountRequest->pass) {
+        if ($this->request->analyzeEncrypted('password_repeat') !== $this->accountRequest->pass) {
             throw new ValidationException(__u('Passwords do not match'));
         }
     }

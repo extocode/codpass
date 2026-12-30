@@ -36,7 +36,7 @@ final class ConfigFeedbackController extends SimpleControllerBase
         $feedbackServer = $this->request->analyzeString('feedback_server');
         $feedbackPort = $this->request->analyzeInt('feedback_port', 25);
         $feedbackUser = $this->request->analyzeString('feedback_user');
-        $feedbackPass = $this->request->analyzeEncrypted('feedback_pass', true);
+        $feedbackPass = $this->request->analyzeEncrypted('feedback_pass');
         $feedbackSecurity = $this->request->analyzeString('feedback_security');
         $feedbackFrom = trim((string)$this->request->analyzeEmail('feedback_from', ''));
         $mailFeedback = trim((string)$this->request->analyzeEmail('mail_feedback', ''));
@@ -93,7 +93,7 @@ final class ConfigFeedbackController extends SimpleControllerBase
 
         if ($mailParams->mailAuthenabled) {
             $mailParams->user = $this->request->analyzeString('feedback_user');
-            $pass = $this->request->analyzeEncrypted('feedback_pass', true);
+            $pass = $this->request->analyzeEncrypted('feedback_pass');
             $mailParams->pass = $pass === '***'
                 ? $this->config->getConfigData()->getFeedbackPass()
                 : $pass;

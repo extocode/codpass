@@ -65,7 +65,7 @@ final class ConfigMailController extends SimpleControllerBase
         $mailServer = $this->request->analyzeString('mail_server');
         $mailPort = $this->request->analyzeInt('mail_port', 25);
         $mailUser = $this->request->analyzeString('mail_user');
-        $mailPass = $this->request->analyzeEncrypted('mail_pass', true);
+        $mailPass = $this->request->analyzeEncrypted('mail_pass');
         $mailSecurity = $this->request->analyzeString('mail_security');
         $mailFrom = $this->request->analyzeEmail('mail_from');
         $mailRequests = $this->request->analyzeBool('mail_requests_enabled', false);
@@ -156,7 +156,7 @@ final class ConfigMailController extends SimpleControllerBase
 
         if ($mailParams->mailAuthenabled) {
             $mailParams->user = $this->request->analyzeString('mail_user');
-            $mailParams->pass = $this->request->analyzeEncrypted('mail_pass', true);
+            $mailParams->pass = $this->request->analyzeEncrypted('mail_pass');
         }
 
         try {
