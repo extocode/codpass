@@ -15,6 +15,14 @@ We will acknowledge your report and work with you on a fix and disclosure timeli
 
 ## Security Advisories
 
+### codPass 4.2.0
+
+codPass 4.1.0 and older have this problem. Upgrade to 4.2.0 or later.
+
+| Area | Problem |
+|---|---|
+| Password generator | The password generator in the browser used `Math.random()`, which is not a secure random source. Change important passwords that the generator made. |
+
 ### codPass 4.1.0
 
 codPass 4.0.8 and older have these problems. Upgrade to 4.1.0 or later.
