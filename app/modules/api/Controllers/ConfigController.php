@@ -79,7 +79,7 @@ final class ConfigController extends ControllerBase
         try {
             $this->setupApi(ActionsInterface::CONFIG_EXPORT_RUN);
 
-            $password = $this->apiService->getParamString('password');
+            $password = $this->apiService->getParamRaw('password');
             $path = $this->apiService->getParamString('path', false, BACKUP_PATH);
 
             $this->eventDispatcher->notifyEvent(

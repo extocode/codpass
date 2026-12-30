@@ -55,6 +55,7 @@ use SP\Providers\Auth\Ldap\LdapCode;
 use SP\Repositories\NoSuchItemException;
 use SP\Repositories\Track\TrackRequest;
 use SP\Services\Crypt\TemporaryMasterPassService;
+use SP\Services\Crypt\MasterPassService;
 use SP\Services\Service;
 use SP\Services\Track\TrackService;
 use SP\Services\User\UserLoginRequest;
@@ -63,6 +64,7 @@ use SP\Services\User\UserService;
 use SP\Services\UserPassRecover\UserPassRecoverService;
 use SP\Services\UserProfile\UserProfileService;
 use SP\Util\PasswordUtil;
+use SP\Util\Filter;
 
 /**
  * Class LoginService
@@ -313,6 +315,13 @@ final class LoginService extends Service
         $masterPass = $this->request->analyzeEncrypted('mpass');
         $oldPass = $this->request->analyzeEncrypted('oldpass');
 
+        // The stored hash can come from the cleaned form of the master password (before 4.1.0).
+        $masterPassService = $this->dic->get(MasterPassService::class);
+        $masterPass = Filter::resolveLegacySecret(
+            $masterPass,
+            fn(string $pass): bool => $pass !== '' && $masterPassService->checkMasterPassword($pass)
+        );
+
         try {
             if ($masterPass) {
                 if ($temporaryMasterPass->checkTempMasterPass($masterPass)) {
@@ -352,6 +361,12 @@ final class LoginService extends Service
                         ->addDescription(__u('Master password updated')))
                 );
             } elseif ($oldPass) {
+                // The key can come from the cleaned form of the previous password (before 4.1.0).
+                $oldPass = Filter::resolveLegacySecret(
+                    $oldPass,
+                    fn(string $pass): bool => $userPassService->loadUserMPass($this->userLoginData, $pass)->getStatus() === UserPassService::MPASS_OK
+                );
+
                 if ($userPassService->updateMasterPassFromOldPass(
                     $oldPass,
                     $this->userLoginData

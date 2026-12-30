@@ -33,6 +33,7 @@ use SP\Providers\Auth\AuthInterface;
 use SP\Services\User\UserLoginResponse;
 use SP\Services\User\UserPassService;
 use SP\Services\User\UserService;
+use SP\Util\Filter;
 
 /**
  * Class Database
@@ -104,7 +105,14 @@ final class Database implements AuthInterface
                 return $this->userPassService->migrateUserPassById($userLoginResponse->getId(), $this->userLoginData->getLoginPass());
             }
 
-            return Hash::checkHashKey($this->userLoginData->getLoginPass(), $userLoginResponse->getPass());
+            // The stored hash can come from the cleaned form of the password (before 4.1.0).
+            // Keep the form that matches, because the key of the user's master password comes from it.
+            $isValid = fn(string $pass): bool => Hash::checkHashKey($pass, $userLoginResponse->getPass());
+            $loginPass = Filter::resolveLegacySecret((string) $this->userLoginData->getLoginPass(), $isValid);
+
+            $this->userLoginData->setLoginPass($loginPass);
+
+            return $isValid($loginPass);
         } catch (Exception $e) {
             processException($e);
         }

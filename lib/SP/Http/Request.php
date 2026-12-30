@@ -209,16 +209,13 @@ final class Request
     /**
      * Analizar un valor encriptado y devolverlo desencriptado
      *
-     * @param bool $keepRaw Do not clean the value (no trim, no tag removal)
-     *
      * @return string
      */
-    public function analyzeEncrypted(string $param, bool $keepRaw = false)
+    public function analyzeEncrypted(string $param)
     {
         // The browser does not encrypt the value at this time, thus the value is the clear text.
-        // analyzeString() removes tags and spaces, and that changes a password such as "a<b".
-        // Use $keepRaw for each secret that the application stores or sends to a different system.
-        $encryptedData = $keepRaw ? $this->params->get($param) : $this->analyzeString($param);
+        // Do not clean it: analyzeString() removes tags and spaces, and that changes a password such as "a<b".
+        $encryptedData = $this->params->get($param);
 
         if (!is_string($encryptedData)) {
             return '';

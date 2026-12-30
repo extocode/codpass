@@ -133,7 +133,7 @@ final class ConfigLdapController extends SimpleControllerBase
             ->setSearchBase($this->request->analyzeString('ldap_base'))
             ->setGroup($this->request->analyzeString('ldap_group'))
             ->setBindDn($this->request->analyzeString('ldap_binduser'))
-            ->setBindPass($this->request->analyzeEncrypted('ldap_bindpass', true))
+            ->setBindPass($this->request->analyzeEncrypted('ldap_bindpass'))
             ->setType($this->request->analyzeInt('ldap_server_type', LdapTypeInterface::LDAP_STD))
             ->setTlsEnabled($this->request->analyzeBool('ldap_tls_enabled', false));
     }

@@ -84,6 +84,26 @@ final class Filter
     }
 
     /**
+     * Gives the form of a secret that the stored hash or key was made from.
+     *
+     * Before version 4.1.0 the web module cleaned each password with getString()
+     * before it made the hash. A password such as "a<b" was stored as "a".
+     * If the secret is not valid but its cleaned form is, the result is the cleaned form.
+     *
+     * @param callable(string): bool $isValid Checks a secret against the stored hash or key
+     */
+    public static function resolveLegacySecret(string $secret, callable $isValid): string
+    {
+        if ($isValid($secret)) {
+            return $secret;
+        }
+
+        $legacy = self::getString($secret);
+
+        return $legacy !== $secret && $isValid($legacy) ? $legacy : $secret;
+    }
+
+    /**
      * @param $value
      */
     public static function getRaw($value): string
